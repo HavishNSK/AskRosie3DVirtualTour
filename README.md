@@ -4,4 +4,4 @@ An educational companion experience for [Ask Rosie](https://askrosie.crystalbrid
 
 Students, teachers, and families explore official collection pictures, look closer at artworks, walk a 3D gallery, and ask Rosie questions grounded in museum records.
 
-This is a standalone Ignite Technology × Crystal Bridges collaboration demo. It is not part of CropIntel.
+Ignite Technology × Crystal Bridges collaboration demo.
