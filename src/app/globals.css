@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f4efe6;
+  --paper-deep: #ebe4d6;
+  --ink: #1c1914;
+  --ink-soft: #4a4338;
+  --walnut: #6b4f32;
+  --forest: #1f3d32;
+  --forest-bright: #2d5a48;
+  --gold: #c4a574;
+  --frame: #2a241c;
+  --label: #faf7f1;
+}
+
+.high-contrast {
+  --paper: #ffffff;
+  --paper-deep: #f0f0f0;
+  --ink: #000000;
+  --ink-soft: #111111;
+  --walnut: #000000;
+  --forest: #003300;
+  --gold: #000000;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  letter-spacing: 0.01em;
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-weight: 500;
+}
+
+button,
+a {
+  font-family: inherit;
+}
+
+.text-size-md {
+  font-size: 1rem;
+}
+.text-size-lg {
+  font-size: 1.125rem;
+}
+.text-size-xl {
+  font-size: 1.3125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--forest);
+  outline-offset: 3px;
+}
