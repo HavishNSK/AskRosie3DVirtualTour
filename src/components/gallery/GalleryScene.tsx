@@ -1,6 +1,5 @@
 "use client";
 
-import { ContactShadows, Text } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
@@ -174,7 +173,7 @@ function guidedWaypoints(hung: HungWork[]): GuidedWaypoint[] {
 }
 
 function makeWoodTexture() {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -188,24 +187,13 @@ function makeWoodTexture() {
     ctx.fillRect(0, y, size, plank - 2);
     ctx.fillStyle = "rgb(46,32,20)";
     ctx.fillRect(0, y + plank - 2, size, 2);
-    for (let i = 0; i < 14; i += 1) {
-      ctx.strokeStyle = `rgba(50,30,16,${0.05 + Math.random() * 0.1})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      const gy = y + 5 + Math.random() * (plank - 10);
-      ctx.moveTo(0, gy);
-      for (let x = 0; x <= size; x += 18) {
-        ctx.lineTo(x, gy + Math.sin(x * 0.035 + i) * 1.4);
-      }
-      ctx.stroke();
-    }
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(8, 28);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = 1;
   return texture;
 }
 
@@ -262,29 +250,12 @@ export function GalleryScene({
   return (
     <>
       <color attach="background" args={["#cfc8ba"]} />
-      <fog attach="fog" args={["#cfc8ba", 20, 52]} />
+      <fog attach="fog" args={["#cfc8ba", 24, 56]} />
 
-      <hemisphereLight args={["#fff6ea", "#2f4638", 0.85]} />
-      <ambientLight intensity={0.42} color="#f3eadc" />
-      <directionalLight
-        position={[6, 11, 4]}
-        intensity={0.85}
-        color="#fff4e4"
-        castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
-        shadow-camera-far={48}
-        shadow-camera-left={-18}
-        shadow-camera-right={18}
-        shadow-camera-top={22}
-        shadow-camera-bottom={-22}
-        shadow-bias={-0.00025}
-      />
-      <pointLight position={[0, 4.55, 11]} intensity={16} distance={15} decay={2} color="#fff1d6" />
-      <pointLight position={[0, 4.55, -11]} intensity={16} distance={15} decay={2} color="#fff1d6" />
-      <pointLight position={[0, 4.2, 0]} intensity={7} distance={9} decay={2} color="#fff6ea" />
-      <pointLight position={[0, 3.1, 19.4]} intensity={13} distance={12} decay={2} color="#8fa67c" />
-      <pointLight position={[0, 3.1, -19.4]} intensity={13} distance={12} decay={2} color="#8fa67c" />
+      <hemisphereLight args={["#fff6ea", "#3d5348", 1.05]} />
+      <ambientLight intensity={0.62} color="#f3eadc" />
+      <directionalLight position={[4, 10, 6]} intensity={1.15} color="#fff4e4" />
+      <directionalLight position={[-5, 6, -8]} intensity={0.35} color="#e7eedf" />
 
       <Hall wood={wood} plaster={plaster} />
 
@@ -300,17 +271,6 @@ export function GalleryScene({
           onInspect={onInspect}
         />
       ))}
-
-      <ContactShadows
-        frames={1}
-        opacity={0.38}
-        scale={46}
-        blur={2.3}
-        far={9}
-        resolution={256}
-        color="#2a1c12"
-        position={[0, 0.01, 0]}
-      />
 
       <PlayerControls
         ref={playerRef}
@@ -363,7 +323,7 @@ function Hall({
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[width, length]} />
         <meshStandardMaterial
           map={wood ?? undefined}
@@ -373,11 +333,11 @@ function Hall({
         />
       </mesh>
 
-      <mesh position={[-HALF_W, HEIGHT / 2, 0]} receiveShadow>
+      <mesh position={[-HALF_W, HEIGHT / 2, 0]}>
         <boxGeometry args={[WALL_T, HEIGHT, length]} />
         <meshStandardMaterial map={plaster ?? undefined} color={wallColor} roughness={0.9} />
       </mesh>
-      <mesh position={[HALF_W, HEIGHT / 2, 0]} receiveShadow>
+      <mesh position={[HALF_W, HEIGHT / 2, 0]}>
         <boxGeometry args={[WALL_T, HEIGHT, length]} />
         <meshStandardMaterial map={plaster ?? undefined} color={wallColor} roughness={0.9} />
       </mesh>
@@ -449,27 +409,41 @@ function Hall({
         <meshStandardMaterial color="#1f3d32" roughness={0.95} />
       </mesh>
 
-      <Text
-        position={[0, 3.05, DIVIDER_T * 0.55 + 0.02]}
-        fontSize={0.13}
-        color="#3d2a1c"
-        anchorX="center"
-        anchorY="middle"
-        letterSpacing={0.08}
-      >
-        CRYSTAL BRIDGES
-      </Text>
-      <Text
-        position={[0, 2.86, DIVIDER_T * 0.55 + 0.02]}
-        fontSize={0.07}
-        color="#6b4f32"
-        anchorX="center"
-        anchorY="middle"
-        letterSpacing={0.14}
-      >
-        PICTURE MUSEUM
-      </Text>
+      <HallSign />
     </group>
+  );
+}
+
+function HallSign() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#f7f3ea";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#3d2a1c";
+    ctx.font = "600 72px 'Iowan Old Style', Palatino, serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("CRYSTAL BRIDGES", 512, 100);
+    ctx.fillStyle = "#6b4f32";
+    ctx.font = "500 36px 'Iowan Old Style', Palatino, serif";
+    ctx.fillText("PICTURE MUSEUM", 512, 170);
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.needsUpdate = true;
+    return map;
+  }, []);
+
+  if (!texture) return null;
+
+  return (
+    <mesh position={[0, 2.96, DIVIDER_T * 0.55 + 0.02]}>
+      <planeGeometry args={[2.6, 0.52]} />
+      <meshBasicMaterial map={texture} toneMapped={false} />
+    </mesh>
   );
 }
 
@@ -508,16 +482,7 @@ function GlassEnd({ z }: { z: number }) {
       ))}
       <mesh position={[0, 2.85, inward * 0.02]}>
         <boxGeometry args={[HALF_W * 2 - 0.35, 4.18, 0.04]} />
-        <meshPhysicalMaterial
-          color="#d5ddd0"
-          metalness={0.04}
-          roughness={0.12}
-          transmission={0.62}
-          thickness={0.18}
-          transparent
-          opacity={0.42}
-          envMapIntensity={0.4}
-        />
+        <meshStandardMaterial color="#c5d0c8" roughness={0.18} metalness={0.08} transparent opacity={0.38} />
       </mesh>
     </group>
   );
@@ -526,15 +491,15 @@ function GlassEnd({ z }: { z: number }) {
 function Bench({ z }: { z: number }) {
   return (
     <group position={[0, 0, z]}>
-      <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
+      <mesh position={[0, 0.42, 0]}>
         <boxGeometry args={[2.2, 0.08, 0.55]} />
         <meshStandardMaterial color="#5c3f28" roughness={0.55} metalness={0.04} />
       </mesh>
-      <mesh position={[-0.9, 0.2, 0]} castShadow>
+      <mesh position={[-0.9, 0.2, 0]}>
         <boxGeometry args={[0.1, 0.4, 0.5]} />
         <meshStandardMaterial color="#4a3220" roughness={0.6} />
       </mesh>
-      <mesh position={[0.9, 0.2, 0]} castShadow>
+      <mesh position={[0.9, 0.2, 0]}>
         <boxGeometry args={[0.1, 0.4, 0.5]} />
         <meshStandardMaterial color="#4a3220" roughness={0.6} />
       </mesh>
