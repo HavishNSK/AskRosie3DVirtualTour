@@ -1,7 +1,7 @@
 "use client";
 
-import { Text, useTexture } from "@react-three/drei";
-import { Component, Suspense, type ReactNode } from "react";
+import { useTexture } from "@react-three/drei";
+import { Component, Suspense, useEffect, useMemo, type ReactNode } from "react";
 import * as THREE from "three";
 import type { Artwork } from "@/data/types";
 
@@ -22,6 +22,38 @@ function imageSrc(work: Artwork) {
 
 function fallbackColor(id: string) {
   return `hsl(${hashHue(id)}, 28%, 58%)`;
+}
+
+function ellipsize(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let next = text;
+  while (next.length > 1 && ctx.measureText(`${next}…`).width > maxWidth) {
+    next = next.slice(0, -1);
+  }
+  return `${next}…`;
+}
+
+function makePlateTexture(title: string, subtitle: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 768;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = PLATE;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#1c1914";
+  ctx.font = "600 34px Palatino, Georgia, serif";
+  ctx.fillText(ellipsize(ctx, title, 700), 384, 48);
+  ctx.fillStyle = "#4a4338";
+  ctx.font = "400 26px Palatino, Georgia, serif";
+  ctx.fillText(ellipsize(ctx, subtitle, 700), 384, 90);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 1;
+  texture.minFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  return texture;
 }
 
 export function ArtworkFrame({
@@ -52,6 +84,17 @@ export function ArtworkFrame({
   const innerW = canvasW + matT * 2;
   const innerH = canvasH + matT * 2;
   const canvasZ = depth * 0.42;
+  const subtitle = `${artwork.artist}${artwork.date ? `, ${artwork.date}` : ""}`;
+  const plateMap = useMemo(
+    () => (typeof document === "undefined" ? null : makePlateTexture(artwork.title, subtitle)),
+    [artwork.title, subtitle],
+  );
+
+  useEffect(() => {
+    return () => {
+      plateMap?.dispose();
+    };
+  }, [plateMap]);
 
   const pointerHandlers = {
     onClick: (event: { stopPropagation: () => void }) => {
@@ -75,7 +118,7 @@ export function ArtworkFrame({
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0, -0.02]} receiveShadow>
+      <mesh position={[0, 0, -0.02]}>
         <boxGeometry args={[innerW + mold * 2 + 0.04, innerH + mold * 2 + 0.08, 0.02]} />
         <meshStandardMaterial color="#ebe4d6" roughness={0.92} />
       </mesh>
@@ -96,14 +139,6 @@ export function ArtworkFrame({
         <meshStandardMaterial color={MAT} roughness={0.88} />
       </mesh>
 
-      <pointLight
-        position={[0, canvasH * 0.28, 0.72]}
-        intensity={1.8}
-        distance={2.8}
-        decay={2}
-        color="#fff6e8"
-      />
-
       <TextureErrorBoundary resetKey={src} fallback={placeholder}>
         <Suspense fallback={placeholder}>
           <ArtworkPhoto
@@ -117,44 +152,19 @@ export function ArtworkFrame({
         </Suspense>
       </TextureErrorBoundary>
 
-      <mesh position={[0, innerH / 2 + mold + 0.04, 0.02]} castShadow>
+      <mesh position={[0, innerH / 2 + mold + 0.04, 0.02]}>
         <boxGeometry args={[Math.min(innerW * 0.72, 1.1), 0.018, 0.07]} />
-        <meshStandardMaterial
-          color="#fff6e4"
-          emissive="#ffe9c2"
-          emissiveIntensity={1.35}
-          roughness={0.35}
-          metalness={0.2}
-        />
+        <meshBasicMaterial color="#fff6e4" />
       </mesh>
 
-      <mesh position={[0, -innerH / 2 - mold - 0.16, 0.03]} castShadow>
-        <boxGeometry args={[Math.min(innerW, 1.55), 0.16, 0.02]} />
-        <meshStandardMaterial color={PLATE} roughness={0.82} metalness={0} />
+      <mesh position={[0, -innerH / 2 - mold - 0.16, 0.03]}>
+        <planeGeometry args={[Math.min(innerW, 1.55), 0.16]} />
+        {plateMap ? (
+          <meshBasicMaterial map={plateMap} toneMapped={false} />
+        ) : (
+          <meshBasicMaterial color={PLATE} toneMapped={false} />
+        )}
       </mesh>
-      <Text
-        position={[0, -innerH / 2 - mold - 0.13, 0.045]}
-        fontSize={0.042}
-        color="#1c1914"
-        maxWidth={Math.min(innerW, 1.5) - 0.08}
-        textAlign="center"
-        anchorX="center"
-        anchorY="middle"
-        lineHeight={1.2}
-      >
-        {artwork.title}
-      </Text>
-      <Text
-        position={[0, -innerH / 2 - mold - 0.185, 0.045]}
-        fontSize={0.032}
-        color="#4a4338"
-        maxWidth={Math.min(innerW, 1.5) - 0.08}
-        textAlign="center"
-        anchorX="center"
-        anchorY="middle"
-      >
-        {`${artwork.artist}${artwork.date ? `, ${artwork.date}` : ""}`}
-      </Text>
     </group>
   );
 }
@@ -180,8 +190,9 @@ function ArtworkPhoto({
 }) {
   const texture = useTexture(src, (map) => {
     map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = 8;
+    map.anisotropy = 1;
     map.minFilter = THREE.LinearMipmapLinearFilter;
+    map.generateMipmaps = true;
     map.needsUpdate = true;
   });
 
@@ -246,7 +257,7 @@ function FrameBars({
   return (
     <group>
       {bars.map(([x, y, z, bw, bh, bd], index) => (
-        <mesh key={index} position={[x, y, z]} castShadow>
+        <mesh key={index} position={[x, y, z]}>
           <boxGeometry args={[bw, bh, bd]} />
           <meshStandardMaterial color={color} roughness={roughness} metalness={metalness} />
         </mesh>

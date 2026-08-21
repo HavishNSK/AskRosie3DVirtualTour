@@ -308,6 +308,38 @@ function NearDetector({
   return null;
 }
 
+function HallSign() {
+  const map = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#f1ebe0";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#3d2a1c";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "500 72px Palatino, Georgia, serif";
+    ctx.fillText("CRYSTAL BRIDGES", 512, 100);
+    ctx.fillStyle = "#6b4f32";
+    ctx.font = "500 36px Palatino, Georgia, serif";
+    ctx.fillText("PICTURE MUSEUM", 512, 170);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 1;
+    return texture;
+  }, []);
+
+  if (!map) return null;
+  return (
+    <mesh position={[0, 2.96, DIVIDER_T * 0.55 + 0.02]}>
+      <planeGeometry args={[2.4, 0.55]} />
+      <meshBasicMaterial map={map} toneMapped={false} />
+    </mesh>
+  );
+}
+
 function Hall({
   wood,
   plaster,
@@ -411,39 +443,6 @@ function Hall({
 
       <HallSign />
     </group>
-  );
-}
-
-function HallSign() {
-  const texture = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1024;
-    canvas.height = 256;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
-    ctx.fillStyle = "#f7f3ea";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#3d2a1c";
-    ctx.font = "600 72px 'Iowan Old Style', Palatino, serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("CRYSTAL BRIDGES", 512, 100);
-    ctx.fillStyle = "#6b4f32";
-    ctx.font = "500 36px 'Iowan Old Style', Palatino, serif";
-    ctx.fillText("PICTURE MUSEUM", 512, 170);
-    const map = new THREE.CanvasTexture(canvas);
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.needsUpdate = true;
-    return map;
-  }, []);
-
-  if (!texture) return null;
-
-  return (
-    <mesh position={[0, 2.96, DIVIDER_T * 0.55 + 0.02]}>
-      <planeGeometry args={[2.6, 0.52]} />
-      <meshBasicMaterial map={texture} toneMapped={false} />
-    </mesh>
   );
 }
 
