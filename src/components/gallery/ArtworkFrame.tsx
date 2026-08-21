@@ -10,6 +10,12 @@ const GOLD = "#b08a4f";
 const MAT = "#f4efe4";
 const PLATE = "#f7f3ea";
 
+const MOLD = 0.075;
+const DEPTH = 0.055;
+const GOLD_T = 0.018;
+const MAT_T = 0.028;
+const CANVAS_Z = DEPTH * 0.42;
+
 function hashHue(id: string) {
   let hash = 0;
   for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
@@ -22,6 +28,26 @@ function imageSrc(work: Artwork) {
 
 function fallbackColor(id: string) {
   return `hsl(${hashHue(id)}, 28%, 58%)`;
+}
+
+// Fit the picture inside the wall slot (maxW x maxH) while preserving the
+// image's real pixel aspect ratio, so it is never squished or stretched.
+function fitToAspect(
+  image: { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number } | undefined,
+  maxW: number,
+  maxH: number,
+) {
+  const iw = image?.naturalWidth || image?.width || 0;
+  const ih = image?.naturalHeight || image?.height || 0;
+  if (!iw || !ih) return { w: maxW, h: maxH };
+  const aspect = iw / ih;
+  let w = maxW;
+  let h = w / aspect;
+  if (h > maxH) {
+    h = maxH;
+    w = h * aspect;
+  }
+  return { w, h };
 }
 
 function ellipsize(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
@@ -75,26 +101,7 @@ export function ArtworkFrame({
 }) {
   const src = imageSrc(artwork);
   const fallback = fallbackColor(artwork.id);
-  const mold = 0.075;
-  const depth = 0.055;
-  const goldT = 0.018;
-  const matT = 0.028;
-  const canvasW = width;
-  const canvasH = height;
-  const innerW = canvasW + matT * 2;
-  const innerH = canvasH + matT * 2;
-  const canvasZ = depth * 0.42;
   const subtitle = `${artwork.artist}${artwork.date ? `, ${artwork.date}` : ""}`;
-  const plateMap = useMemo(
-    () => (typeof document === "undefined" ? null : makePlateTexture(artwork.title, subtitle)),
-    [artwork.title, subtitle],
-  );
-
-  useEffect(() => {
-    return () => {
-      plateMap?.dispose();
-    };
-  }, [plateMap]);
 
   const pointerHandlers = {
     onClick: (event: { stopPropagation: () => void }) => {
@@ -109,55 +116,91 @@ export function ArtworkFrame({
     },
   };
 
-  const placeholder = (
-    <mesh position={[0, 0, canvasZ]} userData={{ artworkId: artwork.id }} {...pointerHandlers}>
-      <planeGeometry args={[canvasW, canvasH]} />
-      <meshBasicMaterial color={fallback} toneMapped={false} />
-    </mesh>
+  const fallbackFrame = (
+    <FrameChrome w={width} h={height} title={artwork.title} subtitle={subtitle}>
+      <mesh position={[0, 0, CANVAS_Z]} userData={{ artworkId: artwork.id }} {...pointerHandlers}>
+        <planeGeometry args={[width, height]} />
+        <meshBasicMaterial color={fallback} toneMapped={false} />
+      </mesh>
+    </FrameChrome>
   );
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0, -0.02]}>
-        <boxGeometry args={[innerW + mold * 2 + 0.04, innerH + mold * 2 + 0.08, 0.02]} />
-        <meshStandardMaterial color="#ebe4d6" roughness={0.92} />
-      </mesh>
-
-      <FrameBars w={innerW} h={innerH} t={mold} d={depth} color={WALNUT} metalness={0.12} roughness={0.42} />
-      <FrameBars
-        w={innerW - 0.012}
-        h={innerH - 0.012}
-        t={goldT}
-        d={depth + 0.008}
-        color={GOLD}
-        metalness={0.55}
-        roughness={0.28}
-      />
-
-      <mesh position={[0, 0, depth * 0.12]}>
-        <planeGeometry args={[innerW - 0.004, innerH - 0.004]} />
-        <meshStandardMaterial color={MAT} roughness={0.88} />
-      </mesh>
-
-      <TextureErrorBoundary resetKey={src} fallback={placeholder}>
-        <Suspense fallback={placeholder}>
-          <ArtworkPhoto
+      <TextureErrorBoundary resetKey={src} fallback={fallbackFrame}>
+        <Suspense fallback={fallbackFrame}>
+          <PhotoFrame
             src={src}
-            width={canvasW}
-            height={canvasH}
-            canvasZ={canvasZ}
+            maxW={width}
+            maxH={height}
+            title={artwork.title}
+            subtitle={subtitle}
             artworkId={artwork.id}
             {...pointerHandlers}
           />
         </Suspense>
       </TextureErrorBoundary>
+    </group>
+  );
+}
 
-      <mesh position={[0, innerH / 2 + mold + 0.04, 0.02]}>
+function FrameChrome({
+  w,
+  h,
+  title,
+  subtitle,
+  children,
+}: {
+  w: number;
+  h: number;
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+}) {
+  const innerW = w + MAT_T * 2;
+  const innerH = h + MAT_T * 2;
+  const plateMap = useMemo(
+    () => (typeof document === "undefined" ? null : makePlateTexture(title, subtitle)),
+    [title, subtitle],
+  );
+
+  useEffect(() => {
+    return () => {
+      plateMap?.dispose();
+    };
+  }, [plateMap]);
+
+  return (
+    <>
+      <mesh position={[0, 0, -0.02]}>
+        <boxGeometry args={[innerW + MOLD * 2 + 0.04, innerH + MOLD * 2 + 0.08, 0.02]} />
+        <meshStandardMaterial color="#ebe4d6" roughness={0.92} />
+      </mesh>
+
+      <FrameBars w={innerW} h={innerH} t={MOLD} d={DEPTH} color={WALNUT} metalness={0.12} roughness={0.42} />
+      <FrameBars
+        w={innerW - 0.012}
+        h={innerH - 0.012}
+        t={GOLD_T}
+        d={DEPTH + 0.008}
+        color={GOLD}
+        metalness={0.55}
+        roughness={0.28}
+      />
+
+      <mesh position={[0, 0, DEPTH * 0.12]}>
+        <planeGeometry args={[innerW - 0.004, innerH - 0.004]} />
+        <meshStandardMaterial color={MAT} roughness={0.88} />
+      </mesh>
+
+      {children}
+
+      <mesh position={[0, innerH / 2 + MOLD + 0.04, 0.02]}>
         <boxGeometry args={[Math.min(innerW * 0.72, 1.1), 0.018, 0.07]} />
         <meshBasicMaterial color="#fff6e4" />
       </mesh>
 
-      <mesh position={[0, -innerH / 2 - mold - 0.16, 0.03]}>
+      <mesh position={[0, -innerH / 2 - MOLD - 0.16, 0.03]}>
         <planeGeometry args={[Math.min(innerW, 1.55), 0.16]} />
         {plateMap ? (
           <meshBasicMaterial map={plateMap} toneMapped={false} />
@@ -165,24 +208,26 @@ export function ArtworkFrame({
           <meshBasicMaterial color={PLATE} toneMapped={false} />
         )}
       </mesh>
-    </group>
+    </>
   );
 }
 
-function ArtworkPhoto({
+function PhotoFrame({
   src,
-  width,
-  height,
-  canvasZ,
+  maxW,
+  maxH,
+  title,
+  subtitle,
   artworkId,
   onClick,
   onPointerOver,
   onPointerOut,
 }: {
   src: string;
-  width: number;
-  height: number;
-  canvasZ: number;
+  maxW: number;
+  maxH: number;
+  title: string;
+  subtitle: string;
   artworkId: string;
   onClick: (event: { stopPropagation: () => void }) => void;
   onPointerOver: () => void;
@@ -196,17 +241,24 @@ function ArtworkPhoto({
     map.needsUpdate = true;
   });
 
+  const { w, h } = useMemo(
+    () => fitToAspect(texture.image as HTMLImageElement | undefined, maxW, maxH),
+    [texture, maxW, maxH],
+  );
+
   return (
-    <mesh
-      position={[0, 0, canvasZ]}
-      userData={{ artworkId }}
-      onClick={onClick}
-      onPointerOver={onPointerOver}
-      onPointerOut={onPointerOut}
-    >
-      <planeGeometry args={[width, height]} />
-      <meshBasicMaterial map={texture} color="#ffffff" toneMapped={false} />
-    </mesh>
+    <FrameChrome w={w} h={h} title={title} subtitle={subtitle}>
+      <mesh
+        position={[0, 0, CANVAS_Z]}
+        userData={{ artworkId }}
+        onClick={onClick}
+        onPointerOver={onPointerOver}
+        onPointerOut={onPointerOut}
+      >
+        <planeGeometry args={[w, h]} />
+        <meshBasicMaterial map={texture} color="#ffffff" toneMapped={false} />
+      </mesh>
+    </FrameChrome>
   );
 }
 

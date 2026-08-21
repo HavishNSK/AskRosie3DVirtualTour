@@ -8,6 +8,7 @@ export const ROUTES = {
   galleryArtwork: (id: string) => `/gallery?focus=${id}`,
   journey: "/journey",
   reflect: "/journey/reflect",
+  settings: "/settings",
 } as const;
 
 export const ARTWORK_IDS = [

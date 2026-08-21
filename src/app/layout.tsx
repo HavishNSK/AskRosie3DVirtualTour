@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { A11yBar } from "@/components/chrome/A11yBar";
+import { ExperienceEffects } from "@/components/chrome/ExperienceEffects";
 import { SiteHeader } from "@/components/chrome/SiteHeader";
+import { SiteFooter } from "@/components/chrome/SiteFooter";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,10 +17,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-dvh bg-[var(--paper)] text-[var(--ink)] antialiased">
-        <A11yBar />
+      <body className="flex min-h-dvh flex-col bg-[var(--paper)] text-[var(--ink)] antialiased">
+        <ExperienceEffects />
         <SiteHeader />
-        {children}
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -1,25 +1,61 @@
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 
 :root {
-  --paper: #f4efe6;
-  --paper-deep: #ebe4d6;
-  --ink: #1c1914;
-  --ink-soft: #4a4338;
-  --walnut: #6b4f32;
-  --forest: #1f3d32;
-  --forest-bright: #2d5a48;
-  --gold: #c4a574;
-  --frame: #2a241c;
-  --label: #faf7f1;
+  /* Material-style palette (Ask Rosie x Crystal Bridges) */
+  --primary: #04251d;
+  --primary-container: #1c3b32;
+  --primary-fixed: #c7eadd;
+  --on-primary: #ffffff;
+  --secondary: #97472e;
+  --secondary-container: #fe997a;
+  --on-secondary: #ffffff;
+
+  --surface: #fcf9f8;
+  --surface-bright: #ffffff;
+  --surface-container-low: #f6f3f2;
+  --surface-container: #f0eded;
+  --surface-container-high: #eae7e7;
+  --surface-variant: #e5e2e1;
+  --outline: #717975;
+  --outline-variant: #d8d5cf;
+
+  --featured-card: #efece6;
+  --featured-border: #e4e1da;
+
+  /* Legacy tokens remapped onto the new palette so every page stays cohesive */
+  --paper: #f7f5f0;
+  --paper-deep: #efece6;
+  --ink: #1b1c1c;
+  --ink-soft: #414845;
+  --walnut: #97472e;
+  --forest: #1c3b32;
+  --forest-bright: #04251d;
+  --gold: #45655a;
+  --frame: #1b1c1c;
+  --label: #ffffff;
 }
 
 .high-contrast {
+  --primary: #002814;
+  --primary-container: #003300;
+  --on-primary: #ffffff;
+  --surface: #ffffff;
+  --surface-bright: #ffffff;
+  --surface-container-low: #ffffff;
+  --surface-container: #f0f0f0;
+  --surface-variant: #e6e6e6;
+  --outline: #000000;
+  --outline-variant: #000000;
+  --featured-card: #ffffff;
+  --featured-border: #000000;
   --paper: #ffffff;
   --paper-deep: #f0f0f0;
   --ink: #000000;
   --ink-soft: #111111;
   --walnut: #000000;
   --forest: #003300;
+  --forest-bright: #002814;
   --gold: #000000;
 }
 
@@ -36,20 +72,29 @@ body {
 }
 
 body {
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
-  letter-spacing: 0.01em;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: 0;
 }
 
 h1,
 h2,
 h3,
 .display {
-  font-family: "Iowan Old Style", Palatino, Georgia, serif;
-  font-weight: 500;
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.font-body {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 button,
-a {
+a,
+input,
+select,
+textarea {
   font-family: inherit;
 }
 
@@ -83,6 +128,6 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--forest);
+  outline: 3px solid var(--primary-container);
   outline-offset: 3px;
 }
