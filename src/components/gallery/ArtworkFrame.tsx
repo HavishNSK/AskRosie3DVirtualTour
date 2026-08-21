@@ -1,0 +1,256 @@
+"use client";
+
+import { Text, useTexture } from "@react-three/drei";
+import { Component, Suspense, type ReactNode } from "react";
+import * as THREE from "three";
+import type { Artwork } from "@/data/types";
+
+const WALNUT = "#3d2a1c";
+const GOLD = "#b08a4f";
+const MAT = "#f4efe4";
+const PLATE = "#f7f3ea";
+
+function hashHue(id: string) {
+  let hash = 0;
+  for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return hash % 360;
+}
+
+function imageSrc(work: Artwork) {
+  return work.image || `/artworks/${work.id}.jpg`;
+}
+
+function fallbackColor(id: string) {
+  return `hsl(${hashHue(id)}, 28%, 58%)`;
+}
+
+export function ArtworkFrame({
+  artwork,
+  position,
+  rotationY,
+  width,
+  height,
+  canInspect,
+  onInspect,
+}: {
+  artwork: Artwork;
+  position: [number, number, number];
+  rotationY: number;
+  width: number;
+  height: number;
+  canInspect: boolean;
+  onInspect: (id: string) => void;
+}) {
+  const src = imageSrc(artwork);
+  const fallback = fallbackColor(artwork.id);
+  const mold = 0.075;
+  const depth = 0.055;
+  const goldT = 0.018;
+  const matT = 0.028;
+  const canvasW = width;
+  const canvasH = height;
+  const innerW = canvasW + matT * 2;
+  const innerH = canvasH + matT * 2;
+  const canvasZ = depth * 0.42;
+
+  const pointerHandlers = {
+    onClick: (event: { stopPropagation: () => void }) => {
+      event.stopPropagation();
+      if (canInspect) onInspect(artwork.id);
+    },
+    onPointerOver: () => {
+      if (typeof document !== "undefined") document.body.style.cursor = canInspect ? "pointer" : "default";
+    },
+    onPointerOut: () => {
+      if (typeof document !== "undefined") document.body.style.cursor = "default";
+    },
+  };
+
+  const placeholder = (
+    <mesh position={[0, 0, canvasZ]} userData={{ artworkId: artwork.id }} {...pointerHandlers}>
+      <planeGeometry args={[canvasW, canvasH]} />
+      <meshBasicMaterial color={fallback} toneMapped={false} />
+    </mesh>
+  );
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh position={[0, 0, -0.02]} receiveShadow>
+        <boxGeometry args={[innerW + mold * 2 + 0.04, innerH + mold * 2 + 0.08, 0.02]} />
+        <meshStandardMaterial color="#ebe4d6" roughness={0.92} />
+      </mesh>
+
+      <FrameBars w={innerW} h={innerH} t={mold} d={depth} color={WALNUT} metalness={0.12} roughness={0.42} />
+      <FrameBars
+        w={innerW - 0.012}
+        h={innerH - 0.012}
+        t={goldT}
+        d={depth + 0.008}
+        color={GOLD}
+        metalness={0.55}
+        roughness={0.28}
+      />
+
+      <mesh position={[0, 0, depth * 0.12]}>
+        <planeGeometry args={[innerW - 0.004, innerH - 0.004]} />
+        <meshStandardMaterial color={MAT} roughness={0.88} />
+      </mesh>
+
+      <pointLight
+        position={[0, canvasH * 0.28, 0.72]}
+        intensity={1.8}
+        distance={2.8}
+        decay={2}
+        color="#fff6e8"
+      />
+
+      <TextureErrorBoundary resetKey={src} fallback={placeholder}>
+        <Suspense fallback={placeholder}>
+          <ArtworkPhoto
+            src={src}
+            width={canvasW}
+            height={canvasH}
+            canvasZ={canvasZ}
+            artworkId={artwork.id}
+            {...pointerHandlers}
+          />
+        </Suspense>
+      </TextureErrorBoundary>
+
+      <mesh position={[0, innerH / 2 + mold + 0.04, 0.02]} castShadow>
+        <boxGeometry args={[Math.min(innerW * 0.72, 1.1), 0.018, 0.07]} />
+        <meshStandardMaterial
+          color="#fff6e4"
+          emissive="#ffe9c2"
+          emissiveIntensity={1.35}
+          roughness={0.35}
+          metalness={0.2}
+        />
+      </mesh>
+
+      <mesh position={[0, -innerH / 2 - mold - 0.16, 0.03]} castShadow>
+        <boxGeometry args={[Math.min(innerW, 1.55), 0.16, 0.02]} />
+        <meshStandardMaterial color={PLATE} roughness={0.82} metalness={0} />
+      </mesh>
+      <Text
+        position={[0, -innerH / 2 - mold - 0.13, 0.045]}
+        fontSize={0.042}
+        color="#1c1914"
+        maxWidth={Math.min(innerW, 1.5) - 0.08}
+        textAlign="center"
+        anchorX="center"
+        anchorY="middle"
+        lineHeight={1.2}
+      >
+        {artwork.title}
+      </Text>
+      <Text
+        position={[0, -innerH / 2 - mold - 0.185, 0.045]}
+        fontSize={0.032}
+        color="#4a4338"
+        maxWidth={Math.min(innerW, 1.5) - 0.08}
+        textAlign="center"
+        anchorX="center"
+        anchorY="middle"
+      >
+        {`${artwork.artist}${artwork.date ? `, ${artwork.date}` : ""}`}
+      </Text>
+    </group>
+  );
+}
+
+function ArtworkPhoto({
+  src,
+  width,
+  height,
+  canvasZ,
+  artworkId,
+  onClick,
+  onPointerOver,
+  onPointerOut,
+}: {
+  src: string;
+  width: number;
+  height: number;
+  canvasZ: number;
+  artworkId: string;
+  onClick: (event: { stopPropagation: () => void }) => void;
+  onPointerOver: () => void;
+  onPointerOut: () => void;
+}) {
+  const texture = useTexture(src, (map) => {
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    map.minFilter = THREE.LinearMipmapLinearFilter;
+    map.needsUpdate = true;
+  });
+
+  return (
+    <mesh
+      position={[0, 0, canvasZ]}
+      userData={{ artworkId }}
+      onClick={onClick}
+      onPointerOver={onPointerOver}
+      onPointerOut={onPointerOut}
+    >
+      <planeGeometry args={[width, height]} />
+      <meshBasicMaterial map={texture} color="#ffffff" toneMapped={false} />
+    </mesh>
+  );
+}
+
+class TextureErrorBoundary extends Component<
+  { fallback: ReactNode; resetKey: string; children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidUpdate(prev: { resetKey: string }) {
+    if (prev.resetKey !== this.props.resetKey && this.state.failed) {
+      this.setState({ failed: false });
+    }
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function FrameBars({
+  w,
+  h,
+  t,
+  d,
+  color,
+  roughness,
+  metalness,
+}: {
+  w: number;
+  h: number;
+  t: number;
+  d: number;
+  color: string;
+  roughness: number;
+  metalness: number;
+}) {
+  const bars: [number, number, number, number, number, number][] = [
+    [0, h / 2 + t / 2, 0, w + t * 2, t, d],
+    [0, -(h / 2 + t / 2), 0, w + t * 2, t, d],
+    [-(w / 2 + t / 2), 0, 0, t, h, d],
+    [w / 2 + t / 2, 0, 0, t, h, d],
+  ];
+  return (
+    <group>
+      {bars.map(([x, y, z, bw, bh, bd], index) => (
+        <mesh key={index} position={[x, y, z]} castShadow>
+          <boxGeometry args={[bw, bh, bd]} />
+          <meshStandardMaterial color={color} roughness={roughness} metalness={metalness} />
+        </mesh>
+      ))}
+    </group>
+  );
+}

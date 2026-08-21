@@ -4,7 +4,7 @@
  * Source of truth: crystalbridges.org and collection.crystalbridges.org only.
  */
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { createWriteStream } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +13,6 @@ import { Readable } from "node:stream";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = join(ROOT, "public", "artworks");
-const META_PATH = join(ROOT, "scripts", "harvest-metadata.json");
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
@@ -21,23 +20,26 @@ const WORKS = [
   {
     id: "bentwood-sphere",
     titleHint: "Bentwood Sphere",
-    url: "https://crystalbridges.org/collections/artists/leon-niehues?fromCollection=recent-acquisitions&fromArtwork=2025-4",
+    url: "https://crystalbridges.org/artworks/2025-4",
     fallbackUrls: [
-      "https://crystalbridges.org/collections/artists/leon-nieuhes?fromCollection=recent-acquisitions&fromArtwork=2025-4",
-      "https://crystalbridges.org/artworks/2025-4",
+      "https://crystalbridges.org/collections/artists/leon-niehues?fromCollection=recent-acquisitions&fromArtwork=2025-4",
     ],
   },
   {
     id: "florida-mexicana",
     titleHint: "Florida Mexicana",
-    url: "https://crystalbridges.org/collections/artists/alfredo-ramos-martinez?fromCollection=spring&fromArtwork=2015-19",
-    fallbackUrls: ["https://crystalbridges.org/artworks/2015-19"],
+    url: "https://crystalbridges.org/artworks/2015-19",
+    fallbackUrls: [
+      "https://crystalbridges.org/collections/artists/alfredo-ramos-martinez?fromCollection=spring&fromArtwork=2015-19",
+    ],
   },
   {
     id: "baptism",
     titleHint: "Baptism",
-    url: "https://crystalbridges.org/collections/artists/clementine-hunter?fromCollection=art-by-black-artists-made-before-1960&fromArtwork=2018-31",
-    fallbackUrls: ["https://crystalbridges.org/artworks/2018-31"],
+    url: "https://crystalbridges.org/artworks/2018-31",
+    fallbackUrls: [
+      "https://crystalbridges.org/collections/artists/clementine-hunter?fromCollection=art-by-black-artists-made-before-1960&fromArtwork=2018-31",
+    ],
   },
   {
     id: "george-washington",
@@ -86,12 +88,9 @@ const WORKS = [
   },
   {
     id: "number-30",
-    titleHint: "Number 30",
-    url: "https://crystalbridges.org/collections/artists/jackson-pollock",
-    fallbackUrls: [
-      "https://crystalbridges.org/artworks/2010-87",
-      "https://collection.crystalbridges.org/objects?query=Number+30+Pollock",
-    ],
+    titleHint: "Number 30 (Birds of Paradise)",
+    url: "https://crystalbridges.org/artworks/a2013-009",
+    fallbackUrls: ["https://crystalbridges.org/collections/artists/jackson-pollock"],
   },
   {
     id: "sun-in-an-empty-room",
@@ -125,11 +124,11 @@ const WORKS = [
   },
   {
     id: "we-the-people",
-    titleHint: "We the People",
-    url: "https://collection.crystalbridges.org/objects/6619/we-the-people-black-version",
+    titleHint: "We the People (black version)",
+    url: "https://crystalbridges.org/artworks/2016-26",
     fallbackUrls: [
-      "https://crystalbridges.org/artworks/2017-21",
       "https://crystalbridges.org/collections/artists/nari-ward",
+      "https://collection.crystalbridges.org/objects/6619/we-the-people-black-version",
     ],
   },
   {
@@ -441,7 +440,6 @@ async function main() {
 
   const ok = results.filter((r) => r.status === "ok");
   const skipped = results.filter((r) => r.status === "skipped");
-  await writeFile(META_PATH, JSON.stringify({ ok, skipped }, null, 2));
 
   console.log("\n=== HARVEST SUMMARY ===");
   console.log(`Successful (${ok.length}): ${ok.map((r) => r.id).join(", ")}`);
