@@ -82,7 +82,7 @@ export function InspectPanel({
               On view in the gallery
             </p>
             <h2 id="inspect-title" className="display mt-2 text-3xl leading-tight sm:text-4xl">
-              {artwork.title}
+                {artwork.title}
             </h2>
             <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
               <p className="font-medium text-[var(--ink)]">

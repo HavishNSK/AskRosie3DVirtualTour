@@ -8,20 +8,18 @@ import type { Artwork } from "@/data/types";
 import { ArtworkFrame } from "./ArtworkFrame";
 import { GuidedPath, type GuidedWaypoint } from "./GuidedPath";
 import { PlayerControls, type PlayerControlsHandle } from "./PlayerControls";
+import { SpecHall, SpecArtworks, buildWalkableChecker } from "./SpecHall";
+import { buildRoomGeometry, buildArtworkFrames } from "../../../engine/spec-loader";
+import type { FloorPlan, ArtworkFrameData } from "../../../engine/spec-loader";
+import floorPlanData from "../../../spec/floor-plan.json";
+import placementsData from "../../../spec/placements.json";
+import artworksIndexData from "../../../spec/artworks-index.json";
 
 export const EYE_Y = 1.62;
 export const LOCK_SELECTOR = "#gallery-lock-target";
 
-const HALF_W = 5.65;
-const HALF_L = 21.2;
-const HEIGHT = 5.45;
-const WALL_T = 0.3;
-const DOOR_HALF = 1.85;
-const DIVIDER_T = 0.42;
-const PLAYER_R = 0.34;
 const HANG_Y = 1.58;
-const WEST_X = -HALF_W + WALL_T * 0.5 + 0.08;
-const EAST_X = HALF_W - WALL_T * 0.5 - 0.08;
+const PLAYER_R = 0.34;
 
 export type HungWork = {
   artwork: Artwork;
@@ -33,116 +31,67 @@ export type HungWork = {
   viewPosition: [number, number, number];
 };
 
-const BENCHES = [
-  { minX: -1.15, maxX: 1.15, minZ: 9.55, maxZ: 10.85 },
-  { minX: -1.15, maxX: 1.15, minZ: -10.85, maxZ: -9.55 },
-];
+const floorPlan = floorPlanData as unknown as FloorPlan;
+const placements = (placementsData as { placements: Array<{ ref: string; wallId: string; offsetM: number; centerYCm: number; rotationDeg: number; curatorialGuess: boolean }> }).placements;
+const artworksIndex = artworksIndexData as unknown as { artworks: Array<{ id: string; title: string; artist: string; image: string; dimensionsCm: number[] | null; parseConfidence: string }> };
+
+const roomGeometry = buildRoomGeometry(floorPlan);
+const specFrames = buildArtworkFrames(placements, artworksIndex, floorPlan);
+
+const isWalkableSpec = buildWalkableChecker(floorPlan);
 
 export function isWalkable(x: number, z: number) {
-  if (Math.abs(x) > HALF_W - WALL_T - PLAYER_R) return false;
-  if (Math.abs(z) > HALF_L - WALL_T - PLAYER_R) return false;
-  const inDivider = Math.abs(z) < DIVIDER_T * 0.5 + PLAYER_R;
-  const inDoor = Math.abs(x) < DOOR_HALF - PLAYER_R;
-  if (inDivider && !inDoor) return false;
-  return !BENCHES.some(
-    (bench) =>
-      x > bench.minX - PLAYER_R &&
-      x < bench.maxX + PLAYER_R &&
-      z > bench.minZ - PLAYER_R &&
-      z < bench.maxZ + PLAYER_R,
-  );
+  return isWalkableSpec(x, z);
 }
 
-function parseSize(work: Artwork) {
-  const match = work.dimensions?.match(/([\d.]+)\s*[x×]\s*([\d.]+)/i);
-  let w = 1.28;
-  let h = 1.05;
-  if (match) {
-    let a = Number(match[1]);
-    let b = Number(match[2]);
-    if (Number.isFinite(a) && Number.isFinite(b) && a > 0 && b > 0) {
-      const metric = /cm/i.test(work.dimensions);
-      const inches = /in/i.test(work.dimensions) || (!metric && a > 8);
-      if (inches) {
-        a *= 0.0254;
-        b *= 0.0254;
-      } else if (metric) {
-        a *= 0.01;
-        b *= 0.01;
-      }
-      const scale = Math.min(1.85 / Math.max(a, b, 0.01), 1);
-      w = THREE.MathUtils.clamp(a * scale, 0.72, 2.15);
-      h = THREE.MathUtils.clamp(b * scale, 0.62, 1.95);
-    }
-  } else {
-    let hash = 0;
-    for (let i = 0; i < work.id.length; i += 1) hash = (hash * 31 + work.id.charCodeAt(i)) >>> 0;
-    w = 1.12 + (hash % 9) * 0.05;
-    h = 0.92 + ((hash >> 4) % 8) * 0.04;
-  }
-  if (!Number.isFinite(w) || w <= 0) w = 1.28;
-  if (!Number.isFinite(h) || h <= 0) h = 1.05;
-  return { width: w, height: h };
-}
+function buildHungWorks(artworks: Artwork[]): HungWork[] {
+  const artworkMap = new Map<string, Artwork>();
+  for (const a of artworks) artworkMap.set(a.id, a);
 
-function facingOffset(rotationY: number, distance: number): [number, number] {
-  return [Math.sin(rotationY) * distance, Math.cos(rotationY) * distance];
-}
+  return specFrames.map((frame) => {
+    const artwork = artworkMap.get(frame.artworkRef);
+    if (!artwork) return null;
 
-function slotsAlongZ(count: number, zMin: number, zMax: number) {
-  if (count <= 0) return [];
-  if (count === 1) return [(zMin + zMax) / 2];
-  const pad = 1.55;
-  const inner = zMax - zMin - pad * 2;
-  return Array.from({ length: count }, (_, i) => zMin + pad + (inner * i) / (count - 1));
-}
+    const [ox, oz] = [
+      Math.sin(frame.rotationY) * 2.5,
+      Math.cos(frame.rotationY) * 2.5,
+    ];
 
-function placeOnWalls(works: Artwork[], zMin: number, zMax: number): HungWork[] {
-  const westN = Math.ceil(works.length / 2);
-  const eastWorks = works.slice(westN);
-  const westWorks = works.slice(0, westN);
-  const westZs = slotsAlongZ(westWorks.length, zMin, zMax);
-  const eastZs = slotsAlongZ(eastWorks.length, zMin, zMax);
-
-  const make = (work: Artwork, x: number, z: number, rotationY: number): HungWork => {
-    const size = parseSize(work);
-    const [ox, oz] = facingOffset(rotationY, 2.55);
     return {
-      artwork: work,
-      work,
-      position: [x, HANG_Y, z],
-      rotationY,
-      ...size,
-      viewPosition: [x + ox, EYE_Y, z + oz],
+      artwork,
+      work: artwork,
+      position: frame.position,
+      rotationY: frame.rotationY,
+      width: frame.frameWidth,
+      height: frame.frameHeight,
+      viewPosition: [frame.position[0] + ox, EYE_Y, frame.position[2] + oz] as [number, number, number],
     };
-  };
-
-  return [
-    ...westWorks.map((work, i) => make(work, WEST_X, westZs[i]!, Math.PI / 2)),
-    ...eastWorks.map((work, i) => make(work, EAST_X, eastZs[i]!, -Math.PI / 2)),
-  ];
+  }).filter((h): h is HungWork => h !== null);
 }
 
 export function layoutGallery(artworks: Artwork[]): HungWork[] {
-  const works = artworks.slice(0, artworks.length <= 24 ? artworks.length : 24);
-  const northCount = Math.min(16, Math.ceil(works.length / 2));
-  return [
-    ...placeOnWalls(works.slice(0, northCount), 2.4, 19.4),
-    ...placeOnWalls(works.slice(northCount), -19.4, -2.4),
-  ];
+  return buildHungWorks(artworks);
 }
 
 export function startForFocus(hung: HungWork[], focusId?: string | null) {
   const focused = focusId ? hung.find((item) => item.work.id === focusId) : undefined;
   if (!focused) {
+    const rosie = hung.find((item) => item.work.id === "rosie-the-riveter");
+    if (rosie) {
+      return {
+        startPosition: [rosie.position[0], EYE_Y, rosie.position[2] - 3.4] as [number, number, number],
+        startLookAt: rosie.position,
+      };
+    }
     return {
-      startPosition: [0, EYE_Y, 0.6] as [number, number, number],
-      startLookAt: [0, HANG_Y, 10] as [number, number, number],
+      startPosition: [0, EYE_Y, 10] as [number, number, number],
+      startLookAt: [0, HANG_Y, 16] as [number, number, number],
     };
   }
-  const inNorth = focused.position[2] >= 0;
+  const inNorth = focused.position[2] >= 7;
+  const corridorZ = inNorth ? 12 : 4;
   return {
-    startPosition: [0, EYE_Y, inNorth ? 10.2 : -10.2] as [number, number, number],
+    startPosition: [0, EYE_Y, corridorZ] as [number, number, number],
     startLookAt: focused.position,
   };
 }
@@ -164,7 +113,7 @@ function guidedWaypoints(hung: HungWork[]): GuidedWaypoint[] {
   const preferred = JOURNEY_IDS.map((id) => hung.find((item) => item.work.id === id)).filter(
     (item): item is HungWork => Boolean(item),
   );
-  const picks = (preferred.length >= 3 ? preferred : hung.filter((_, i) => i % 2 === 0)).slice(0, 6);
+  const picks = (preferred.length >= 3 ? preferred : hung.filter((_, i) => i % 2 === 0)).slice(0, 8);
   return picks.map((item) => ({
     id: item.work.id,
     position: item.viewPosition,
@@ -178,22 +127,54 @@ function makeWoodTexture() {
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
-  const plank = 36;
+  const plank = 42;
   for (let y = 0; y < size; y += plank) {
-    const r = 108 + Math.random() * 22;
-    const g = 72 + Math.random() * 14;
-    const b = 42 + Math.random() * 10;
+    const r = 112 + Math.random() * 14;
+    const g = 77 + Math.random() * 10;
+    const b = 48 + Math.random() * 8;
     ctx.fillStyle = `rgb(${r},${g},${b})`;
-    ctx.fillRect(0, y, size, plank - 2);
-    ctx.fillStyle = "rgb(46,32,20)";
-    ctx.fillRect(0, y + plank - 2, size, 2);
+    ctx.fillRect(0, y, size, plank - 1);
+    for (let i = 0; i < 26; i += 1) {
+      ctx.fillStyle = `rgba(64, 41, 25, ${0.05 + Math.random() * 0.08})`;
+      ctx.fillRect(Math.random() * size, y + 5 + Math.random() * (plank - 12), 26 + Math.random() * 70, 1);
+    }
+    ctx.fillStyle = "rgba(56, 38, 23, 0.4)";
+    ctx.fillRect(0, y + plank - 1, size, 1);
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(8, 28);
+  texture.repeat.set(3, 10);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 1;
+  return texture;
+}
+
+function makeLimestoneTexture() {
+  const size = 512;
+  const tile = 96;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#c7c0af";
+  ctx.fillRect(0, 0, size, size);
+  for (let y = 0; y < size; y += tile) {
+    for (let x = 0; x < size; x += tile) {
+      const tint = 182 + Math.floor(Math.random() * 16);
+      ctx.fillStyle = `rgb(${tint + 8}, ${tint + 4}, ${tint - 6})`;
+      ctx.fillRect(x + 1, y + 1, tile - 2, tile - 2);
+      for (let i = 0; i < 18; i += 1) {
+        ctx.fillStyle = "rgba(91, 81, 65, 0.07)";
+        ctx.fillRect(x + Math.random() * tile, y + Math.random() * tile, 2, 2);
+      }
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(2.5, 1.2);
+  texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
 
@@ -203,11 +184,11 @@ function makePlasterTexture() {
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#f2ece1";
+  ctx.fillStyle = "#d8d1c2";
   ctx.fillRect(0, 0, size, size);
   for (let i = 0; i < 1200; i += 1) {
-    const n = 220 + Math.random() * 22;
-    ctx.fillStyle = `rgba(${n},${n - 6},${n - 16},${0.08 + Math.random() * 0.12})`;
+    const n = 188 + Math.random() * 18;
+    ctx.fillStyle = `rgba(${n},${n - 5},${n - 12},${0.06 + Math.random() * 0.08})`;
     ctx.fillRect(Math.random() * size, Math.random() * size, 2 + Math.random() * 4, 2);
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -245,32 +226,27 @@ export function GalleryScene({
   const pose = useMemo(() => startForFocus(hung, focusId), [hung, focusId]);
   const waypoints = useMemo(() => guidedWaypoints(hung), [hung]);
   const wood = useMemo(() => (typeof document === "undefined" ? null : makeWoodTexture()), []);
+  const limestone = useMemo(() => (typeof document === "undefined" ? null : makeLimestoneTexture()), []);
   const plaster = useMemo(() => (typeof document === "undefined" ? null : makePlasterTexture()), []);
 
   return (
     <>
-      <color attach="background" args={["#cfc8ba"]} />
-      <fog attach="fog" args={["#cfc8ba", 24, 56]} />
+      <color attach="background" args={["#b9c5bd"]} />
+      <fog attach="fog" args={["#b9c5bd", 35, 70]} />
 
-      <hemisphereLight args={["#fff6ea", "#3d5348", 1.05]} />
-      <ambientLight intensity={0.62} color="#f3eadc" />
-      <directionalLight position={[4, 10, 6]} intensity={1.15} color="#fff4e4" />
-      <directionalLight position={[-5, 6, -8]} intensity={0.35} color="#e7eedf" />
+      <hemisphereLight args={["#f6f3e8", "#4a665d", 1.2]} />
+      <ambientLight intensity={0.48} color="#e9dfcf" />
+      <directionalLight position={[4, 12, 6]} intensity={1.35} color="#fff7e8" />
+      <directionalLight position={[-7, 8, -8]} intensity={0.55} color="#c9e0d5" />
 
-      <Hall wood={wood} plaster={plaster} />
+      <SpecHall plan={floorPlan} geometry={roomGeometry} wood={wood} plaster={plaster} limestone={limestone} />
 
-      {hung.map((item) => (
-        <ArtworkFrame
-          key={item.work.id}
-          artwork={item.work}
-          position={item.position}
-          rotationY={item.rotationY}
-          width={item.width}
-          height={item.height}
-          canInspect={(locked || guided) && !inspecting}
-          onInspect={onInspect}
-        />
-      ))}
+      <SpecArtworks
+        frames={specFrames}
+        artworks={artworks}
+        canInspect={(locked || guided) && !inspecting}
+        onInspect={onInspect}
+      />
 
       <PlayerControls
         ref={playerRef}
@@ -306,202 +282,4 @@ function NearDetector({
     }
   });
   return null;
-}
-
-function HallSign() {
-  const map = useMemo(() => {
-    if (typeof document === "undefined") return null;
-    const canvas = document.createElement("canvas");
-    canvas.width = 1024;
-    canvas.height = 256;
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#f1ebe0";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#3d2a1c";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = "500 72px Palatino, Georgia, serif";
-    ctx.fillText("CRYSTAL BRIDGES", 512, 100);
-    ctx.fillStyle = "#6b4f32";
-    ctx.font = "500 36px Palatino, Georgia, serif";
-    ctx.fillText("PICTURE MUSEUM", 512, 170);
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 1;
-    return texture;
-  }, []);
-
-  if (!map) return null;
-  return (
-    <mesh position={[0, 2.96, DIVIDER_T * 0.55 + 0.02]}>
-      <planeGeometry args={[2.4, 0.55]} />
-      <meshBasicMaterial map={map} toneMapped={false} />
-    </mesh>
-  );
-}
-
-function Hall({
-  wood,
-  plaster,
-}: {
-  wood: THREE.Texture | null;
-  plaster: THREE.Texture | null;
-}) {
-  const wallColor = "#f1ebe0";
-  const ceilingColor = "#f7f3ec";
-  const trim = "#3c2a1c";
-  const length = HALF_L * 2;
-  const width = HALF_W * 2;
-
-  return (
-    <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[width, length]} />
-        <meshStandardMaterial
-          map={wood ?? undefined}
-          color={wood ? "#ffffff" : "#6b4f32"}
-          roughness={0.72}
-          metalness={0.02}
-        />
-      </mesh>
-
-      <mesh position={[-HALF_W, HEIGHT / 2, 0]}>
-        <boxGeometry args={[WALL_T, HEIGHT, length]} />
-        <meshStandardMaterial map={plaster ?? undefined} color={wallColor} roughness={0.9} />
-      </mesh>
-      <mesh position={[HALF_W, HEIGHT / 2, 0]}>
-        <boxGeometry args={[WALL_T, HEIGHT, length]} />
-        <meshStandardMaterial map={plaster ?? undefined} color={wallColor} roughness={0.9} />
-      </mesh>
-
-      <mesh position={[-(DOOR_HALF + (HALF_W - DOOR_HALF) / 2), HEIGHT / 2, 0]}>
-        <boxGeometry args={[HALF_W - DOOR_HALF, HEIGHT, DIVIDER_T]} />
-        <meshStandardMaterial map={plaster ?? undefined} color={wallColor} roughness={0.9} />
-      </mesh>
-      <mesh position={[DOOR_HALF + (HALF_W - DOOR_HALF) / 2, HEIGHT / 2, 0]}>
-        <boxGeometry args={[HALF_W - DOOR_HALF, HEIGHT, DIVIDER_T]} />
-        <meshStandardMaterial map={plaster ?? undefined} color={wallColor} roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 3.9 + (HEIGHT - 3.4) / 2, 0]}>
-        <boxGeometry args={[DOOR_HALF * 2, HEIGHT - 3.4, DIVIDER_T]} />
-        <meshStandardMaterial map={plaster ?? undefined} color={wallColor} roughness={0.88} />
-      </mesh>
-
-      <mesh position={[-DOOR_HALF, 1.7, 0]}>
-        <boxGeometry args={[0.16, 3.4, 0.5]} />
-        <meshStandardMaterial color={trim} roughness={0.45} metalness={0.08} />
-      </mesh>
-      <mesh position={[DOOR_HALF, 1.7, 0]}>
-        <boxGeometry args={[0.16, 3.4, 0.5]} />
-        <meshStandardMaterial color={trim} roughness={0.45} metalness={0.08} />
-      </mesh>
-      <mesh position={[0, 3.42, 0]}>
-        <boxGeometry args={[DOOR_HALF * 2 + 0.16, 0.14, 0.5]} />
-        <meshStandardMaterial color={trim} roughness={0.45} metalness={0.08} />
-      </mesh>
-
-      <mesh position={[-HALF_W + 0.18, 0.12, 0]}>
-        <boxGeometry args={[0.08, 0.24, length - 0.4]} />
-        <meshStandardMaterial color={trim} roughness={0.5} />
-      </mesh>
-      <mesh position={[HALF_W - 0.18, 0.12, 0]}>
-        <boxGeometry args={[0.08, 0.24, length - 0.4]} />
-        <meshStandardMaterial color={trim} roughness={0.5} />
-      </mesh>
-
-      <mesh position={[0, HEIGHT, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[width, length]} />
-        <meshStandardMaterial color={ceilingColor} roughness={0.92} />
-      </mesh>
-
-      {[-14, -7, 7, 14].map((z) => (
-        <mesh key={z} position={[0, HEIGHT - 0.08, z]}>
-          <boxGeometry args={[width - 0.6, 0.12, 0.28]} />
-          <meshStandardMaterial color="#e7dfd2" roughness={0.85} />
-        </mesh>
-      ))}
-
-      <Skylight z={11} />
-      <Skylight z={-11} />
-      <GlassEnd z={HALF_L} />
-      <GlassEnd z={-HALF_L} />
-      <Bench z={10.2} />
-      <Bench z={-10.2} />
-
-      <mesh position={[0, -0.22, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[80, 90]} />
-        <meshStandardMaterial color="#1a2e24" roughness={1} />
-      </mesh>
-      <mesh position={[0, 2.4, HALF_L + 7]}>
-        <planeGeometry args={[28, 10]} />
-        <meshStandardMaterial color="#1f3d32" roughness={0.95} />
-      </mesh>
-      <mesh position={[0, 2.4, -(HALF_L + 7)]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[28, 10]} />
-        <meshStandardMaterial color="#1f3d32" roughness={0.95} />
-      </mesh>
-
-      <HallSign />
-    </group>
-  );
-}
-
-function Skylight({ z }: { z: number }) {
-  return (
-    <group position={[0, HEIGHT - 0.02, z]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[3.4, 4.4]} />
-        <meshBasicMaterial color="#e4eedc" />
-      </mesh>
-      <mesh position={[0, -0.06, 0]}>
-        <boxGeometry args={[3.6, 0.08, 4.6]} />
-        <meshStandardMaterial color="#d8cfc0" roughness={0.7} />
-      </mesh>
-    </group>
-  );
-}
-
-function GlassEnd({ z }: { z: number }) {
-  const inward = z > 0 ? -1 : 1;
-  return (
-    <group position={[0, 0, z]}>
-      <mesh position={[0, 0.38, 0]}>
-        <boxGeometry args={[HALF_W * 2 - 0.2, 0.76, 0.22]} />
-        <meshStandardMaterial color="#4a3424" roughness={0.48} metalness={0.08} />
-      </mesh>
-      <mesh position={[0, HEIGHT - 0.16, 0]}>
-        <boxGeometry args={[HALF_W * 2, 0.32, 0.22]} />
-        <meshStandardMaterial color="#3d2a1c" roughness={0.5} />
-      </mesh>
-      {[-2.7, 0, 2.7].map((x) => (
-        <mesh key={x} position={[x, 2.85, 0]}>
-          <boxGeometry args={[0.1, 4.2, 0.14]} />
-          <meshStandardMaterial color="#3d2a1c" roughness={0.46} metalness={0.1} />
-        </mesh>
-      ))}
-      <mesh position={[0, 2.85, inward * 0.02]}>
-        <boxGeometry args={[HALF_W * 2 - 0.35, 4.18, 0.04]} />
-        <meshStandardMaterial color="#c5d0c8" roughness={0.18} metalness={0.08} transparent opacity={0.38} />
-      </mesh>
-    </group>
-  );
-}
-
-function Bench({ z }: { z: number }) {
-  return (
-    <group position={[0, 0, z]}>
-      <mesh position={[0, 0.42, 0]}>
-        <boxGeometry args={[2.2, 0.08, 0.55]} />
-        <meshStandardMaterial color="#5c3f28" roughness={0.55} metalness={0.04} />
-      </mesh>
-      <mesh position={[-0.9, 0.2, 0]}>
-        <boxGeometry args={[0.1, 0.4, 0.5]} />
-        <meshStandardMaterial color="#4a3220" roughness={0.6} />
-      </mesh>
-      <mesh position={[0.9, 0.2, 0]}>
-        <boxGeometry args={[0.1, 0.4, 0.5]} />
-        <meshStandardMaterial color="#4a3220" roughness={0.6} />
-      </mesh>
-    </group>
-  );
 }

@@ -5,12 +5,12 @@ import { Component, Suspense, useEffect, useMemo, type ReactNode } from "react";
 import * as THREE from "three";
 import type { Artwork } from "@/data/types";
 
-const WALNUT = "#3d2a1c";
+const WALNUT = "#4e3827";
 const GOLD = "#b08a4f";
 const MAT = "#f4efe4";
 const PLATE = "#f7f3ea";
 
-const MOLD = 0.075;
+const MOLD = 0.05;
 const DEPTH = 0.055;
 const GOLD_T = 0.018;
 const MAT_T = 0.028;
@@ -61,19 +61,19 @@ function ellipsize(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
 
 function makePlateTexture(title: string, subtitle: string) {
   const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 128;
+  canvas.width = 1024;
+  canvas.height = 180;
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = PLATE;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#1c1914";
-  ctx.font = "600 34px Palatino, Georgia, serif";
-  ctx.fillText(ellipsize(ctx, title, 700), 384, 48);
+  ctx.font = "600 48px Palatino, Georgia, serif";
+  ctx.fillText(ellipsize(ctx, title, 920), 512, 66);
   ctx.fillStyle = "#4a4338";
-  ctx.font = "400 26px Palatino, Georgia, serif";
-  ctx.fillText(ellipsize(ctx, subtitle, 700), 384, 90);
+  ctx.font = "400 34px Palatino, Georgia, serif";
+  ctx.fillText(ellipsize(ctx, subtitle, 920), 512, 126);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 1;
@@ -200,8 +200,8 @@ function FrameChrome({
         <meshBasicMaterial color="#fff6e4" />
       </mesh>
 
-      <mesh position={[0, -innerH / 2 - MOLD - 0.16, 0.03]}>
-        <planeGeometry args={[Math.min(innerW, 1.55), 0.16]} />
+      <mesh position={[0, -innerH / 2 - MOLD - 0.22, 0.03]}>
+        <planeGeometry args={[Math.min(Math.max(innerW, 1.8), 2.4), 0.24]} />
         {plateMap ? (
           <meshBasicMaterial map={plateMap} toneMapped={false} />
         ) : (

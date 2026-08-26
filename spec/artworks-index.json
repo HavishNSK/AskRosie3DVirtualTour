@@ -1,0 +1,306 @@
+{
+  "generatedFrom": "scripts/harvest-metadata.json",
+  "convention": "dimensionsCm order: [height, width, depth] per museum HxWxD label",
+  "artworks": [
+    {
+      "id": "bentwood-sphere",
+      "title": "Works by Leon Niehues",
+      "artist": "Unavailable",
+      "onView": "unavailable",
+      "image": "/artworks/bentwood-sphere.jpg",
+      "dimensionsRaw": "Unavailable",
+      "dimensionsCm": null,
+      "parseConfidence": "none"
+    },
+    {
+      "id": "florida-mexicana",
+      "title": "Works by Alfredo Ramos Martínez",
+      "artist": "Unavailable",
+      "onView": "unavailable",
+      "image": "/artworks/florida-mexicana.jpg",
+      "dimensionsRaw": "Unavailable",
+      "dimensionsCm": null,
+      "parseConfidence": "none"
+    },
+    {
+      "id": "baptism",
+      "title": "Works by Clementine Hunter",
+      "artist": "Unavailable",
+      "onView": "unavailable",
+      "image": "/artworks/baptism.jpg",
+      "dimensionsRaw": "Unavailable",
+      "dimensionsCm": null,
+      "parseConfidence": "none"
+    },
+    {
+      "id": "george-washington",
+      "title": "George Washington [The Constable-Hamilton Portrait]",
+      "artist": "Gilbert Stuart",
+      "onView": true,
+      "image": "/artworks/george-washington.jpg",
+      "dimensionsRaw": "59 x 46 3/4 x 4 1/2 in.",
+      "dimensionsCm": [
+        149.86,
+        118.745,
+        11.43
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "kindred-spirits",
+      "title": "Kindred Spirits",
+      "artist": "Asher B. Durand",
+      "onView": true,
+      "image": "/artworks/kindred-spirits.jpg",
+      "dimensionsRaw": "55 1/4 x 47 3/8 x 5 3/4 in.",
+      "dimensionsCm": [
+        140.335,
+        120.3325,
+        14.605
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "the-cathedral",
+      "title": "The Cathedral",
+      "artist": "Thomas Moran",
+      "onView": false,
+      "image": "/artworks/the-cathedral.jpg",
+      "dimensionsRaw": "24 3/4 x 30 x 2 5/8 in. (62.9 x 76.2 x 6.7 cm)",
+      "dimensionsCm": [
+        62.865,
+        76.2,
+        6.6675
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "spring-homer",
+      "title": "Spring",
+      "artist": "Winslow Homer",
+      "onView": true,
+      "image": "/artworks/spring-homer.jpg",
+      "dimensionsRaw": "17 x 15 x 3 in. (43.2 x 38.1 x 7.6 cm)",
+      "dimensionsCm": [
+        43.18,
+        38.1,
+        7.62
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "rosie-the-riveter",
+      "title": "Rosie the Riveter",
+      "artist": "Norman Rockwell",
+      "onView": true,
+      "image": "/artworks/rosie-the-riveter.jpg",
+      "dimensionsRaw": "62 x 50 x 3 1/4 in.",
+      "dimensionsCm": [
+        157.48,
+        127,
+        8.255
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "jimson-weed",
+      "title": "Jimson Weed/White Flower No. 1",
+      "artist": "Georgia O'Keeffe",
+      "onView": true,
+      "image": "/artworks/jimson-weed.jpg",
+      "dimensionsRaw": "53 x 44 3/4 x 2 1/2 in.",
+      "dimensionsCm": [
+        134.62,
+        113.665,
+        6.35
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "ambulance-call",
+      "title": "Ambulance Call",
+      "artist": "Jacob Lawrence",
+      "onView": true,
+      "image": "/artworks/ambulance-call.jpg",
+      "dimensionsRaw": "34 1/2 x 29 1/2 x 2 in.",
+      "dimensionsCm": [
+        87.63,
+        74.93,
+        5.08
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "oh-mary-dont-you-weep",
+      "title": "Oh, Mary, Don't You Weep",
+      "artist": "Charles Wilbert White",
+      "onView": true,
+      "image": "/artworks/oh-mary-dont-you-weep.jpg",
+      "dimensionsRaw": "53 5/8 x 55 5/8 x 3 1/2 in.",
+      "dimensionsCm": [
+        136.2075,
+        141.2875,
+        8.89
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "coca-cola-3",
+      "title": "Coca-Cola [3]",
+      "artist": "Andy Warhol",
+      "onView": false,
+      "image": "/artworks/coca-cola-3.jpg",
+      "dimensionsRaw": "80 x 64 1/2 x 2 3/4 in.",
+      "dimensionsCm": [
+        203.2,
+        163.83,
+        6.985
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "number-30",
+      "title": "Works by Jackson Pollock",
+      "artist": "Unavailable",
+      "onView": "unavailable",
+      "image": "/artworks/number-30.jpg",
+      "dimensionsRaw": "Unavailable",
+      "dimensionsCm": null,
+      "parseConfidence": "none"
+    },
+    {
+      "id": "sun-in-an-empty-room",
+      "title": "Sun in an Empty Room",
+      "artist": "Edward Hopper",
+      "onView": true,
+      "image": "/artworks/sun-in-an-empty-room.jpg",
+      "dimensionsRaw": "37 x 48 x 2 in.",
+      "dimensionsCm": [
+        93.98,
+        121.92,
+        5.08
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "mischief",
+      "title": "Mischief, Indian Land Series",
+      "artist": "Jaune Quick-to-See Smith",
+      "onView": false,
+      "image": "/artworks/mischief.jpg",
+      "dimensionsRaw": "60 x 40 in. (152.4 x 101.6 cm)",
+      "dimensionsCm": [
+        152.4,
+        101.6
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "what-we-want",
+      "title": "What We Want, What We Need",
+      "artist": "Jeffrey Gibson",
+      "onView": false,
+      "image": "/artworks/what-we-want.jpg",
+      "dimensionsRaw": "71 x 14 x 14 in. (180.3 x 35.6 x 35.6 cm)",
+      "dimensionsCm": [
+        180.34,
+        35.56,
+        35.56
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "silver-upper-white-river",
+      "title": "Silver Upper White River",
+      "artist": "Maya Lin",
+      "onView": true,
+      "image": "/artworks/silver-upper-white-river.jpg",
+      "dimensionsRaw": "131 x 20 in. (332.7 x 609.6 x 1 cm)",
+      "dimensionsCm": [
+        332.74,
+        50.8
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "soundsuit",
+      "title": "Soundsuit",
+      "artist": "Nick Cave",
+      "onView": false,
+      "image": "/artworks/soundsuit.jpg",
+      "dimensionsRaw": "97 x 48 x 42 in. (246.4 x 121.9 x 106.7 cm)",
+      "dimensionsCm": [
+        246.38,
+        121.92,
+        106.68
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "untitled-la",
+      "title": "\"Untitled\" (L.A.)",
+      "artist": "Felix Gonzalez-Torres",
+      "onView": false,
+      "image": "/artworks/untitled-la.jpg",
+      "dimensionsRaw": "192 x 14 x 1 1/2 in. (487.7 x 35.6 x 3.8 cm)",
+      "dimensionsCm": [
+        487.68,
+        35.56,
+        3.81
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "we-the-people",
+      "title": "Collections",
+      "artist": "Unavailable",
+      "onView": "unavailable",
+      "image": "/artworks/we-the-people.jpg",
+      "dimensionsRaw": "Unavailable",
+      "dimensionsCm": null,
+      "parseConfidence": "none"
+    },
+    {
+      "id": "untitled-america",
+      "title": "Untitled (America)",
+      "artist": "Glenn Ligon",
+      "onView": false,
+      "image": "/artworks/untitled-america.jpg",
+      "dimensionsRaw": "24 x 145 1/2 x 1 1/2 in. (61 x 369.6 x 3.8 cm)",
+      "dimensionsCm": [
+        60.96,
+        369.57,
+        3.81
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "florentine-nobleman",
+      "title": "Portrait of a Florentine Nobleman",
+      "artist": "Kehinde Wiley",
+      "onView": false,
+      "image": "/artworks/florentine-nobleman.jpg",
+      "dimensionsRaw": "107 x 83 1/4 x 6 in.",
+      "dimensionsCm": [
+        271.78000000000003,
+        211.455,
+        15.24
+      ],
+      "parseConfidence": "high"
+    },
+    {
+      "id": "infinity-mirrored-room",
+      "title": "Infinity Mirrored Room - My Heart Is Dancing into the Universe",
+      "artist": "Yayoi Kusama",
+      "onView": true,
+      "image": "/artworks/infinity-mirrored-room.jpg",
+      "dimensionsRaw": "119 5/8 x 245 1/8 x 245 1/8 in. (303.8 x 622.6 x 622.6 cm)",
+      "dimensionsCm": [
+        303.8475,
+        622.6175000000001,
+        622.6175000000001
+      ],
+      "parseConfidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "version": "1.0",
+  "units": "meters",
+  "meta": {
+    "name": "Crystal Bridges — Early American Wing (revised v2)",
+    "fidelity": "proportional",
+    "assumptions": [
+      "Per-zone wall structure preserved for artwork hanging surfaces",
+      "Uniform 4.2m ceiling height — eliminates wall protrusions at zone boundaries",
+      "Thin walls 0.15m concrete — minimizes corner overlaps",
+      "Entry and bridge widened to 14m to match galleries — eliminates abrupt width changes",
+      "Glass bridge side walls 0.05m thick for natural light effect",
+      "Coordinate origin at northwest corner of wing; x=east, z=south",
+      "Each shared divider is represented once; wall direction faces the interior of its artwork zone"
+    ],
+    "sources": [
+      "Safdie archive: box gallery architecture, concrete walls, laminated timber beams",
+      "Crystal Bridges venue map (3rd floor PDF): Great Hall 77x53ft",
+      "Sensory map page 7: plural galleries, natural light in bridge",
+      "Artworks index: 18 works, hang center 148cm"
+    ]
+  },
+  "walls": [
+    {
+      "id": "wall-entry-n",
+      "a": [-7, 0],
+      "b": [7, 0],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-entry-w",
+      "a": [-7, 0],
+      "b": [-7, 3.5],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-entry-e",
+      "a": [7, 3.5],
+      "b": [7, 0],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-entry-s",
+      "a": [-7, 3.5],
+      "b": [7, 3.5],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-w-corr",
+      "a": [-7, 3.5],
+      "b": [-7, 7.75],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-e-corr",
+      "a": [7, 7.75],
+      "b": [7, 3.5],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-s-corr",
+      "a": [-7, 7.75],
+      "b": [7, 7.75],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-w-galA",
+      "a": [-7, 7.75],
+      "b": [-7, 17.75],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-n-galA",
+      "a": [-7, 17.75],
+      "b": [7, 17.75],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-e-galA",
+      "a": [7, 17.75],
+      "b": [7, 7.75],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-w-bridge",
+      "a": [-7, 17.75],
+      "b": [-7, 21.75],
+      "heightM": 4.2,
+      "thicknessM": 0.05,
+      "material": "glass"
+    },
+    {
+      "id": "wall-e-bridge",
+      "a": [7, 21.75],
+      "b": [7, 17.75],
+      "heightM": 4.2,
+      "thicknessM": 0.05,
+      "material": "glass"
+    },
+    {
+      "id": "wall-w-galB",
+      "a": [-7, 21.75],
+      "b": [-7, 29.75],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-n-galB",
+      "a": [7, 21.75],
+      "b": [-7, 21.75],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-e-galB",
+      "a": [7, 29.75],
+      "b": [7, 21.75],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    },
+    {
+      "id": "wall-s-galB",
+      "a": [-7, 29.75],
+      "b": [7, 29.75],
+      "heightM": 4.2,
+      "thicknessM": 0.15,
+      "material": "concrete"
+    }
+  ],
+  "floors": [
+    {
+      "id": "floor-vestibule",
+      "name": "Entry Vestibule",
+      "polygon": [[-7, 0], [7, 0], [7, 3.5], [-7, 3.5]],
+      "material": "concrete",
+      "ceilingHeightM": 4.2
+    },
+    {
+      "id": "floor-corridor",
+      "name": "Great Hall Corridor",
+      "polygon": [[-7, 3.5], [7, 3.5], [7, 7.75], [-7, 7.75]],
+      "material": "limestone",
+      "ceilingHeightM": 4.2
+    },
+    {
+      "id": "floor-gallery-a",
+      "name": "Early American Gallery A",
+      "polygon": [[-7, 7.75], [7, 7.75], [7, 17.75], [-7, 17.75]],
+      "material": "wood",
+      "ceilingHeightM": 4.2
+    },
+    {
+      "id": "floor-bridge",
+      "name": "Bridge Gallery",
+      "polygon": [[-7, 17.75], [7, 17.75], [7, 21.75], [-7, 21.75]],
+      "material": "concrete",
+      "ceilingHeightM": 3.8
+    },
+    {
+      "id": "floor-gallery-b",
+      "name": "Early American Gallery B",
+      "polygon": [[-7, 21.75], [7, 21.75], [7, 29.75], [-7, 29.75]],
+      "material": "wood",
+      "ceilingHeightM": 4.2
+    }
+  ],
+  "openings": [
+    {
+      "id": "door-main-entry",
+      "wallId": "wall-entry-n",
+      "offsetM": 7.0,
+      "widthM": 2.0,
+      "heightM": 2.4,
+      "sillM": 0,
+      "kind": "doorway"
+    },
+    {
+      "id": "passage-vestibule-corr",
+      "wallId": "wall-entry-s",
+      "offsetM": 7.0,
+      "widthM": 4.0,
+      "heightM": 2.4,
+      "sillM": 0,
+      "kind": "passage"
+    },
+    {
+      "id": "passage-corr-galA",
+      "wallId": "wall-s-corr",
+      "offsetM": 7.0,
+      "widthM": 4.0,
+      "heightM": 2.4,
+      "sillM": 0,
+      "kind": "passage"
+    },
+    {
+      "id": "passage-galA-bridge",
+      "wallId": "wall-n-galA",
+      "offsetM": 7.0,
+      "widthM": 4.0,
+      "heightM": 2.4,
+      "sillM": 0,
+      "kind": "passage"
+    },
+    {
+      "id": "passage-bridge-galB",
+      "wallId": "wall-n-galB",
+      "offsetM": 7.0,
+      "widthM": 4.0,
+      "heightM": 2.4,
+      "sillM": 0,
+      "kind": "passage"
+    }
+  ]
+}
