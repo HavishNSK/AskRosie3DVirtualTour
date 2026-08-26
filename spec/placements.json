@@ -1,0 +1,140 @@
+{
+  "placements": [
+    {
+      "ref": "kindred-spirits",
+      "wallId": "wall-w-galA",
+      "offsetM": 1.5,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "george-washington",
+      "wallId": "wall-w-galA",
+      "offsetM": 5.0,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "coca-cola-3",
+      "wallId": "wall-w-galA",
+      "offsetM": 8.5,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "rosie-the-riveter",
+      "wallId": "wall-n-galA",
+      "offsetM": 1.5,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "jimson-weed",
+      "wallId": "wall-n-galA",
+      "offsetM": 3.5,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "florentine-nobleman",
+      "wallId": "wall-n-galA",
+      "offsetM": 11.0,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "oh-mary-dont-you-weep",
+      "wallId": "wall-e-galA",
+      "offsetM": 1.5,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "the-cathedral",
+      "wallId": "wall-e-galA",
+      "offsetM": 5.0,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "spring-homer",
+      "wallId": "wall-e-galA",
+      "offsetM": 8.5,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "sun-in-an-empty-room",
+      "wallId": "wall-s-galB",
+      "offsetM": 1.5,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "mischief",
+      "wallId": "wall-s-galB",
+      "offsetM": 5.0,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "baptism",
+      "wallId": "wall-s-galB",
+      "offsetM": 8.5,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "ambulance-call",
+      "wallId": "wall-n-galB",
+      "offsetM": 1.5,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "florida-mexicana",
+      "wallId": "wall-n-galB",
+      "offsetM": 3.0,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "silver-upper-white-river",
+      "wallId": "wall-n-galB",
+      "offsetM": 10.5,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "untitled-la",
+      "wallId": "wall-w-galB",
+      "offsetM": 1.5,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    },
+    {
+      "ref": "untitled-america",
+      "wallId": "wall-w-galB",
+      "offsetM": 5.0,
+      "centerYCm": 148,
+      "rotationDeg": 0,
+      "curatorialGuess": true
+    }
+  ]
+}

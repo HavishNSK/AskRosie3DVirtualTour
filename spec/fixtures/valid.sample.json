@@ -1,0 +1,27 @@
+{
+  "version": "1.0",
+  "units": "meters",
+  "meta": {
+    "name": "SAMPLE — Early American wing proportional mock",
+    "fidelity": "proportional",
+    "assumptions": [
+      "doorway width standardized at 0.95m",
+      "scale anchored to documented 200,000 sq ft original footprint",
+      "hang center 148cm standard"
+    ],
+    "sources": ["McGill Safdie Archive floor plan", "CB venue map PDF"]
+  },
+  "walls": [
+    { "id": "w-north", "a": [0, 0], "b": [12, 0], "heightM": 4.2, "thicknessM": 0.35, "material": "concrete" },
+    { "id": "w-south", "a": [0, 6], "b": [12, 6], "heightM": 4.2, "thicknessM": 0.35, "material": "concrete" },
+    { "id": "w-west", "a": [0, 0], "b": [0, 6], "heightM": 4.2, "thicknessM": 0.35, "material": "concrete" },
+    { "id": "w-east", "a": [12, 0], "b": [12, 3], "heightM": 2.2, "thicknessM": 0.05, "material": "glass" },
+    { "id": "w-east-2", "a": [12, 3], "b": [12, 6], "heightM": 4.2, "thicknessM": 0.35, "material": "concrete" }
+  ],
+  "floors": [
+    { "id": "room-1", "name": "Early American Gallery", "polygon": [[0,0],[12,0],[12,6],[0,6]], "material": "wood", "ceilingHeightM": 4.2 }
+  ],
+  "openings": [
+    { "id": "d-main", "wallId": "w-west", "offsetM": 2.5, "widthM": 0.95, "heightM": 2.2, "sillM": 0, "kind": "doorway" }
+  ]
+}

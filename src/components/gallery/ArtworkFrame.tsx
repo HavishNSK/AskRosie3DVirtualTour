@@ -5,12 +5,12 @@ import { Component, Suspense, useEffect, useMemo, type ReactNode } from "react";
 import * as THREE from "three";
 import type { Artwork } from "@/data/types";
 
-const WALNUT = "#3d2a1c";
+const WALNUT = "#4e3827";
 const GOLD = "#b08a4f";
 const MAT = "#f4efe4";
 const PLATE = "#f7f3ea";
 
-const MOLD = 0.075;
+const MOLD = 0.05;
 const DEPTH = 0.055;
 const GOLD_T = 0.018;
 const MAT_T = 0.028;

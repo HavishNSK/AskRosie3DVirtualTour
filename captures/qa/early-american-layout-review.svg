@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="1013" viewBox="0 0 540 1013">
+  <rect width="540" height="1013" fill="#f7f3eb"/>
+  <style>
+    text { font-family: Arial, sans-serif; fill: #382f27; }
+    .room { font-size: 14px; font-weight: 700; }
+    .detail { font-size: 10px; fill: #6b5d50; }
+    .wall { stroke: #3c2a1c; stroke-width: 5; stroke-linecap: square; }
+    .glass { stroke: #78a6a0; stroke-width: 3; }
+    .portal { stroke: #c46a3b; stroke-width: 5; }
+    .art { stroke: #246f9c; stroke-width: 5; stroke-linecap: round; }
+  </style>
+
+  <text x="270" y="28" text-anchor="middle" font-size="18" font-weight="700">Early American Wing: Layout Review</text>
+  <text x="270" y="46" text-anchor="middle" class="detail">Proportional schematic, 14 m wide × 29.75 m long</text>
+
+  <rect x="60" y="60" width="420" height="105" fill="#e8e1d5"/>
+  <rect x="60" y="165" width="420" height="127.5" fill="#d7c4a3"/>
+  <rect x="60" y="292.5" width="420" height="300" fill="#cfb68c"/>
+  <rect x="60" y="592.5" width="420" height="120" fill="#dce9e7"/>
+  <rect x="60" y="712.5" width="420" height="240" fill="#cfb68c"/>
+
+  <line x1="60" y1="60" x2="480" y2="60" class="wall"/>
+  <line x1="60" y1="60" x2="60" y2="952.5" class="wall"/>
+  <line x1="480" y1="60" x2="480" y2="952.5" class="wall"/>
+  <line x1="60" y1="952.5" x2="480" y2="952.5" class="wall"/>
+  <line x1="240" y1="60" x2="300" y2="60" class="portal"/>
+
+  <line x1="60" y1="165" x2="210" y2="165" class="wall"/>
+  <line x1="330" y1="165" x2="480" y2="165" class="wall"/>
+  <line x1="210" y1="165" x2="330" y2="165" class="portal"/>
+  <line x1="60" y1="292.5" x2="210" y2="292.5" class="wall"/>
+  <line x1="330" y1="292.5" x2="480" y2="292.5" class="wall"/>
+  <line x1="210" y1="292.5" x2="330" y2="292.5" class="portal"/>
+  <line x1="60" y1="592.5" x2="210" y2="592.5" class="wall"/>
+  <line x1="330" y1="592.5" x2="480" y2="592.5" class="wall"/>
+  <line x1="210" y1="592.5" x2="330" y2="592.5" class="portal"/>
+  <line x1="60" y1="712.5" x2="210" y2="712.5" class="wall"/>
+  <line x1="330" y1="712.5" x2="480" y2="712.5" class="wall"/>
+  <line x1="210" y1="712.5" x2="330" y2="712.5" class="portal"/>
+
+  <line x1="60" y1="592.5" x2="60" y2="712.5" class="glass"/>
+  <line x1="480" y1="592.5" x2="480" y2="712.5" class="glass"/>
+
+  <text x="270" y="108" text-anchor="middle" class="room">1. ENTRY VESTIBULE</text>
+  <text x="270" y="126" text-anchor="middle" class="detail">Arrival threshold · concrete floor · 4.2 m ceiling</text>
+  <text x="270" y="220" text-anchor="middle" class="room">2. GREAT HALL CORRIDOR</text>
+  <text x="270" y="238" text-anchor="middle" class="detail">Orientation zone · wood floor · 4.2 m ceiling</text>
+  <text x="270" y="432" text-anchor="middle" class="room">3. GALLERY A</text>
+  <text x="270" y="450" text-anchor="middle" class="detail">Early American art · 9 works · wood floor · 4.2 m ceiling</text>
+  <text x="270" y="652" text-anchor="middle" class="room">4. BRIDGE GALLERY</text>
+  <text x="270" y="670" text-anchor="middle" class="detail">Light pause over water · glass sides · 3.8 m ceiling · no works</text>
+  <text x="270" y="827" text-anchor="middle" class="room">5. GALLERY B</text>
+  <text x="270" y="845" text-anchor="middle" class="detail">American-story continuation · 9 works · wood floor · 4.2 m ceiling</text>
+
+  <line x1="60" y1="340" x2="60" y2="380" class="art"/>
+  <line x1="60" y1="420" x2="60" y2="460" class="art"/>
+  <line x1="60" y1="500" x2="60" y2="540" class="art"/>
+  <line x1="480" y1="340" x2="480" y2="380" class="art"/>
+  <line x1="480" y1="420" x2="480" y2="460" class="art"/>
+  <line x1="480" y1="500" x2="480" y2="540" class="art"/>
+  <line x1="112" y1="592.5" x2="150" y2="592.5" class="art"/>
+  <line x1="196" y1="592.5" x2="234" y2="592.5" class="art"/>
+  <line x1="390" y1="592.5" x2="452" y2="592.5" class="art"/>
+  <line x1="112" y1="952.5" x2="150" y2="952.5" class="art"/>
+  <line x1="230" y1="952.5" x2="268" y2="952.5" class="art"/>
+  <line x1="335" y1="952.5" x2="373" y2="952.5" class="art"/>
+  <line x1="60" y1="760" x2="60" y2="800" class="art"/>
+  <line x1="60" y1="850" x2="60" y2="890" class="art"/>
+  <line x1="480" y1="760" x2="480" y2="800" class="art"/>
+  <line x1="112" y1="712.5" x2="150" y2="712.5" class="art"/>
+  <line x1="230" y1="712.5" x2="268" y2="712.5" class="art"/>
+  <line x1="335" y1="712.5" x2="373" y2="712.5" class="art"/>
+
+  <rect x="60" y="973" width="12" height="12" fill="#cfb68c"/><text x="78" y="984" class="detail">wood gallery floor</text>
+  <rect x="194" y="973" width="12" height="12" fill="#dce9e7"/><text x="212" y="984" class="detail">bridge / glass zone</text>
+  <line x1="340" y1="979" x2="358" y2="979" class="art"/><text x="365" y="984" class="detail">artwork wall run</text>
+</svg>
