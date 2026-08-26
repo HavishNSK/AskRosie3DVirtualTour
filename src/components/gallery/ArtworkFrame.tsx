@@ -61,19 +61,19 @@ function ellipsize(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
 
 function makePlateTexture(title: string, subtitle: string) {
   const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 128;
+  canvas.width = 1024;
+  canvas.height = 180;
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = PLATE;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#1c1914";
-  ctx.font = "600 34px Palatino, Georgia, serif";
-  ctx.fillText(ellipsize(ctx, title, 700), 384, 48);
+  ctx.font = "600 48px Palatino, Georgia, serif";
+  ctx.fillText(ellipsize(ctx, title, 920), 512, 66);
   ctx.fillStyle = "#4a4338";
-  ctx.font = "400 26px Palatino, Georgia, serif";
-  ctx.fillText(ellipsize(ctx, subtitle, 700), 384, 90);
+  ctx.font = "400 34px Palatino, Georgia, serif";
+  ctx.fillText(ellipsize(ctx, subtitle, 920), 512, 126);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 1;
@@ -200,8 +200,8 @@ function FrameChrome({
         <meshBasicMaterial color="#fff6e4" />
       </mesh>
 
-      <mesh position={[0, -innerH / 2 - MOLD - 0.16, 0.03]}>
-        <planeGeometry args={[Math.min(innerW, 1.55), 0.16]} />
+      <mesh position={[0, -innerH / 2 - MOLD - 0.22, 0.03]}>
+        <planeGeometry args={[Math.min(Math.max(innerW, 1.8), 2.4), 0.24]} />
         {plateMap ? (
           <meshBasicMaterial map={plateMap} toneMapped={false} />
         ) : (

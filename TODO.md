@@ -51,11 +51,26 @@ patches in later via one `building-spec.json` swap.
 - [x] E4. Safdie material and bridge pass
       Concrete with wood inlays, timber roof rhythm, glazed bridge mullions, daylight,
       and pond/landscape treatment from the source ledger.
-- [ ] E5. Curatorial sequence
-      Replace the unlabelled mixed-era hang with a documented American-history sequence.
+- [x] E4a. Rosie-first arrival and transition identity
+      Default spawn now frames `Rosie the Riveter`; the corridor uses limestone,
+      interpretive panels, seating, warm light, and bridge window rails.
+- [x] E4b. Readable labels and gallery coverage
+      Enlarged frame labels for normal viewing distance and added a Gallery B east-wall
+      anchor so every main gallery wall carries an intentional work.
+- [x] E4c. Architectural threshold overhaul
+      Replaced the corridor poster with a correctly oriented bench, tiled limestone,
+      visible ceiling fixtures, and refined wood flooring.
+- [x] E5. Curatorial sequence
+      Implemented `spec/curatorial-plan.md`: American identity, with Rosie as the first
+      anchor and evenly spaced work across every gallery wall.
 - [ ] E6. Screenshot comparison and walkthrough QA
       Automated gates pass. Test collision, portal access, frame placement, bridge
       atmosphere, and mobile against `spec/evidence-ledger.md`.
+- [x] E7. Exterior environment
+      Added water, ravine banks, tree clusters, scenic sky planes, and bridge glazing context.
+- [ ] E8. Exterior visual QA
+      Confirm the ravine reads through bridge glass without clipping, flat backdrops, or
+      generic set-dressing.
 
 ## Restart — Layout First (SUPERSEDED BY PHASE 3)
 - [x] R1. Lock the room strategy before more 3D edits

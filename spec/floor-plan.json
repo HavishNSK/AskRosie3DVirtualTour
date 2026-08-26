@@ -162,7 +162,7 @@
       "id": "floor-corridor",
       "name": "Great Hall Corridor",
       "polygon": [[-7, 3.5], [7, 3.5], [7, 7.75], [-7, 7.75]],
-      "material": "wood",
+      "material": "limestone",
       "ceilingHeightM": 4.2
     },
     {

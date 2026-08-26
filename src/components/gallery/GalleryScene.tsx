@@ -76,12 +76,16 @@ export function layoutGallery(artworks: Artwork[]): HungWork[] {
 export function startForFocus(hung: HungWork[], focusId?: string | null) {
   const focused = focusId ? hung.find((item) => item.work.id === focusId) : undefined;
   if (!focused) {
-    const corridorCenter = floorPlan.floors.find((f) => f.id === "floor-corridor");
-    const cx = corridorCenter ? (Math.min(...corridorCenter.polygon.map(p => p[0])) + Math.max(...corridorCenter.polygon.map(p => p[0]))) / 2 : 0;
-    const cz = corridorCenter ? (Math.min(...corridorCenter.polygon.map(p => p[1])) + Math.max(...corridorCenter.polygon.map(p => p[1]))) / 2 : -2;
+    const rosie = hung.find((item) => item.work.id === "rosie-the-riveter");
+    if (rosie) {
+      return {
+        startPosition: [rosie.position[0], EYE_Y, rosie.position[2] - 3.4] as [number, number, number],
+        startLookAt: rosie.position,
+      };
+    }
     return {
-      startPosition: [cx, EYE_Y, cz + 1] as [number, number, number],
-      startLookAt: [cx, HANG_Y, cz - 5] as [number, number, number],
+      startPosition: [0, EYE_Y, 10] as [number, number, number],
+      startLookAt: [0, HANG_Y, 16] as [number, number, number],
     };
   }
   const inNorth = focused.position[2] >= 7;
@@ -123,22 +127,54 @@ function makeWoodTexture() {
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
-  const plank = 36;
+  const plank = 42;
   for (let y = 0; y < size; y += plank) {
-    const r = 108 + Math.random() * 22;
-    const g = 72 + Math.random() * 14;
-    const b = 42 + Math.random() * 10;
+    const r = 112 + Math.random() * 14;
+    const g = 77 + Math.random() * 10;
+    const b = 48 + Math.random() * 8;
     ctx.fillStyle = `rgb(${r},${g},${b})`;
-    ctx.fillRect(0, y, size, plank - 2);
-    ctx.fillStyle = "rgb(46,32,20)";
-    ctx.fillRect(0, y + plank - 2, size, 2);
+    ctx.fillRect(0, y, size, plank - 1);
+    for (let i = 0; i < 26; i += 1) {
+      ctx.fillStyle = `rgba(64, 41, 25, ${0.05 + Math.random() * 0.08})`;
+      ctx.fillRect(Math.random() * size, y + 5 + Math.random() * (plank - 12), 26 + Math.random() * 70, 1);
+    }
+    ctx.fillStyle = "rgba(56, 38, 23, 0.4)";
+    ctx.fillRect(0, y + plank - 1, size, 1);
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(4, 14);
+  texture.repeat.set(3, 10);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 1;
+  return texture;
+}
+
+function makeLimestoneTexture() {
+  const size = 512;
+  const tile = 96;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#c7c0af";
+  ctx.fillRect(0, 0, size, size);
+  for (let y = 0; y < size; y += tile) {
+    for (let x = 0; x < size; x += tile) {
+      const tint = 182 + Math.floor(Math.random() * 16);
+      ctx.fillStyle = `rgb(${tint + 8}, ${tint + 4}, ${tint - 6})`;
+      ctx.fillRect(x + 1, y + 1, tile - 2, tile - 2);
+      for (let i = 0; i < 18; i += 1) {
+        ctx.fillStyle = "rgba(91, 81, 65, 0.07)";
+        ctx.fillRect(x + Math.random() * tile, y + Math.random() * tile, 2, 2);
+      }
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(2.5, 1.2);
+  texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
 
@@ -190,6 +226,7 @@ export function GalleryScene({
   const pose = useMemo(() => startForFocus(hung, focusId), [hung, focusId]);
   const waypoints = useMemo(() => guidedWaypoints(hung), [hung]);
   const wood = useMemo(() => (typeof document === "undefined" ? null : makeWoodTexture()), []);
+  const limestone = useMemo(() => (typeof document === "undefined" ? null : makeLimestoneTexture()), []);
   const plaster = useMemo(() => (typeof document === "undefined" ? null : makePlasterTexture()), []);
 
   return (
@@ -202,7 +239,7 @@ export function GalleryScene({
       <directionalLight position={[4, 12, 6]} intensity={1.35} color="#fff7e8" />
       <directionalLight position={[-7, 8, -8]} intensity={0.55} color="#c9e0d5" />
 
-      <SpecHall plan={floorPlan} geometry={roomGeometry} wood={wood} plaster={plaster} />
+      <SpecHall plan={floorPlan} geometry={roomGeometry} wood={wood} plaster={plaster} limestone={limestone} />
 
       <SpecArtworks
         frames={specFrames}
