@@ -1,0 +1,8 @@
+{
+  "version": "1.0",
+  "units": "meters",
+  "meta": { "name": "artwork height in meters not cm", "fidelity": "measured" },
+  "walls": [ { "id": "w1", "a": [0,0], "b": [8,0], "heightM": 4, "thicknessM": 0.3 } ],
+  "floors": [ { "id": "r1", "polygon": [[0,0],[8,0],[8,6],[0,6]] } ],
+  "artworks": [ { "ref": "kindred-spirits", "wallId": "w1", "offsetM": 1.0, "centerYCm": 1.48 } ]
+}
