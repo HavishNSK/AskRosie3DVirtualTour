@@ -155,7 +155,7 @@
       "id": "floor-vestibule",
       "name": "Entry Vestibule",
       "polygon": [[-7, 0], [7, 0], [7, 3.5], [-7, 3.5]],
-      "material": "concrete",
+      "material": "limestone",
       "ceilingHeightM": 4.2
     },
     {
@@ -176,7 +176,7 @@
       "id": "floor-bridge",
       "name": "Bridge Gallery",
       "polygon": [[-7, 17.75], [7, 17.75], [7, 21.75], [-7, 21.75]],
-      "material": "concrete",
+      "material": "limestone",
       "ceilingHeightM": 3.8
     },
     {

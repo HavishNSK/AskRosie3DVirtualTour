@@ -13,6 +13,11 @@ const CEILING_COLOR = "#e9e4d8";
 const GLASS_COLOR = "#9dbeba";
 const TRIM_COLOR = "#74553b";
 const TIMBER_COLOR = "#8a6849";
+const STONE_TRIM = "#b3aa98";
+const THRESHOLD_COLOR = "#555047";
+
+type WallShape = { id: string; position: [number, number, number]; rotationY: number; width: number; height: number; depth: number; material: string };
+type OpeningShape = { wallId: string; offsetM: number; widthM: number; heightM: number; sillM: number; kind: string };
 
 function TransitionDetails() {
   return (
@@ -29,6 +34,82 @@ function TransitionDetails() {
           </mesh>
         ))}
       </group>
+    </group>
+  );
+}
+
+function WallTrim({ wall, openings }: { wall: WallShape; openings: OpeningShape[] }) {
+  const segments = useMemo(() => splitWallAroundOpenings(wall, openings), [wall, openings]);
+  if (wall.material === "glass") return null;
+  return (
+    <group>
+      {segments.filter((segment) => segment.height > wall.height * 0.9).map((segment) => (
+        <group key={`${segment.id}-trim`} position={segment.position} rotation={[0, segment.rotationY, 0]}>
+          <mesh position={[0, -wall.height / 2 + 0.06, 0]}>
+            <boxGeometry args={[wall.depth + 0.04, 0.12, segment.width]} />
+            <meshStandardMaterial color={TRIM_COLOR} roughness={0.54} />
+          </mesh>
+          <mesh position={[0, wall.height / 2 - 0.05, 0]}>
+            <boxGeometry args={[wall.depth + 0.04, 0.1, segment.width]} />
+            <meshStandardMaterial color={TRIM_COLOR} roughness={0.54} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function ThresholdBands({ plan, wallDataMap }: { plan: FloorPlan; wallDataMap: Map<string, FloorPlan["walls"][0]> }) {
+  return (
+    <group>
+      {plan.openings.map((opening) => {
+        const wall = wallDataMap.get(opening.wallId);
+        if (!wall) return null;
+        const dx = wall.b[0] - wall.a[0];
+        const dz = wall.b[1] - wall.a[1];
+        const length = Math.hypot(dx, dz);
+        if (length === 0) return null;
+        const nx = dx / length;
+        const nz = dz / length;
+        const wallRotation = Math.atan2(dx, dz);
+        return (
+          <mesh
+            key={`${opening.id}-threshold`}
+            position={[wall.a[0] + nx * opening.offsetM, 0.014, wall.a[1] + nz * opening.offsetM]}
+            rotation={[0, wallRotation, 0]}
+          >
+            <boxGeometry args={[0.3, 0.028, opening.widthM + 0.28]} />
+            <meshStandardMaterial color={THRESHOLD_COLOR} roughness={0.7} metalness={0.12} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
+function EntryPortal({ opening, wall }: { opening: OpeningShape; wall: FloorPlan["walls"][0] }) {
+  const dx = wall.b[0] - wall.a[0];
+  const dz = wall.b[1] - wall.a[1];
+  const length = Math.hypot(dx, dz);
+  if (length === 0) return null;
+  const nx = dx / length;
+  const nz = dz / length;
+  const center: [number, number, number] = [wall.a[0] + nx * opening.offsetM, 0, wall.a[1] + nz * opening.offsetM];
+  const rotation = Math.atan2(dx, dz);
+  const halfWidth = opening.widthM / 2;
+  const height = opening.heightM + 0.16;
+  return (
+    <group position={center} rotation={[0, rotation, 0]}>
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[0, height / 2, side * (halfWidth + 0.08)]}>
+          <boxGeometry args={[0.22, height, 0.16]} />
+          <meshStandardMaterial color={STONE_TRIM} roughness={0.86} />
+        </mesh>
+      ))}
+      <mesh position={[0, height, 0]}>
+        <boxGeometry args={[0.22, 0.16, opening.widthM + 0.32]} />
+        <meshStandardMaterial color={STONE_TRIM} roughness={0.86} />
+      </mesh>
     </group>
   );
 }
@@ -176,8 +257,8 @@ function SpecWall({
   openings,
   plaster,
 }: {
-  wall: { id: string; position: [number, number, number]; rotationY: number; width: number; height: number; depth: number; material: string };
-  openings: { wallId: string; offsetM: number; widthM: number; heightM: number; sillM: number; kind: string }[];
+  wall: WallShape;
+  openings: OpeningShape[];
   plaster: THREE.Texture | null;
 }) {
   const segments = useMemo(() => splitWallAroundOpenings(wall, openings), [wall, openings]);
@@ -205,6 +286,7 @@ function SpecWall({
           )}
         </mesh>
       ))}
+      <WallTrim wall={wall} openings={openings} />
     </group>
   );
 }
@@ -289,6 +371,12 @@ function SpecFloor({
               </mesh>
             </group>
           ))}
+          {[-1, 1].map((side) => (
+            <mesh key={`bridge-ledge-${side}`} position={[side * (floor.width / 2 - 0.22), 0.23, floor.position[2]]}>
+              <boxGeometry args={[0.34, 0.46, floor.depth - 0.5]} />
+              <meshStandardMaterial color={STONE_TRIM} roughness={0.88} />
+            </mesh>
+          ))}
         </group>
       )}
     </group>
@@ -371,13 +459,16 @@ export function SpecHall({
         const wallData = wallDataMap.get(opening.wallId);
         if (!wallData) return null;
         return (
-          <DoorFrame
-            key={opening.id}
-            opening={opening}
-            wall={{ a: wallData.a, b: wallData.b, heightM: wallData.heightM }}
-          />
+          <group key={opening.id}>
+            <DoorFrame
+              opening={opening}
+              wall={{ a: wallData.a, b: wallData.b, heightM: wallData.heightM }}
+            />
+            {opening.id === "door-main-entry" && <EntryPortal opening={opening} wall={wallData} />}
+          </group>
         );
       })}
+      <ThresholdBands plan={plan} wallDataMap={wallDataMap} />
       <TransitionDetails />
     </group>
   );
@@ -405,6 +496,7 @@ export function SpecArtworks({
       {frames.map((frame) => {
         const artwork = artworkMap.get(frame.artworkRef);
         if (!artwork) return null;
+        const hangOffsetY = frame.artworkRef === "florida-mexicana" ? 0.34 : 0;
         return (
           <ArtworkFrame
             key={frame.id}
@@ -413,6 +505,7 @@ export function SpecArtworks({
             rotationY={frame.rotationY}
             width={frame.frameWidth}
             height={frame.frameHeight}
+            hangOffsetY={hangOffsetY}
             canInspect={canInspect}
             onInspect={onInspect}
           />

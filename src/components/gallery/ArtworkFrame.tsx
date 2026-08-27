@@ -88,6 +88,7 @@ export function ArtworkFrame({
   rotationY,
   width,
   height,
+  hangOffsetY = 0,
   canInspect,
   onInspect,
 }: {
@@ -96,6 +97,7 @@ export function ArtworkFrame({
   rotationY: number;
   width: number;
   height: number;
+  hangOffsetY?: number;
   canInspect: boolean;
   onInspect: (id: string) => void;
 }) {
@@ -117,7 +119,7 @@ export function ArtworkFrame({
   };
 
   const fallbackFrame = (
-    <FrameChrome w={width} h={height} title={artwork.title} subtitle={subtitle}>
+    <FrameChrome w={width} h={height} title={artwork.title} subtitle={subtitle} hangOffsetY={hangOffsetY}>
       <mesh position={[0, 0, CANVAS_Z]} userData={{ artworkId: artwork.id }} {...pointerHandlers}>
         <planeGeometry args={[width, height]} />
         <meshBasicMaterial color={fallback} toneMapped={false} />
@@ -136,6 +138,7 @@ export function ArtworkFrame({
             title={artwork.title}
             subtitle={subtitle}
             artworkId={artwork.id}
+            hangOffsetY={hangOffsetY}
             {...pointerHandlers}
           />
         </Suspense>
@@ -149,12 +152,14 @@ function FrameChrome({
   h,
   title,
   subtitle,
+  hangOffsetY,
   children,
 }: {
   w: number;
   h: number;
   title: string;
   subtitle: string;
+  hangOffsetY: number;
   children: ReactNode;
 }) {
   const innerW = w + MAT_T * 2;
@@ -172,33 +177,35 @@ function FrameChrome({
 
   return (
     <>
-      <mesh position={[0, 0, -0.02]}>
-        <boxGeometry args={[innerW + MOLD * 2 + 0.04, innerH + MOLD * 2 + 0.08, 0.02]} />
-        <meshStandardMaterial color="#ebe4d6" roughness={0.92} />
-      </mesh>
+      <group position={[0, hangOffsetY, 0]}>
+        <mesh position={[0, 0, -0.02]}>
+          <boxGeometry args={[innerW + MOLD * 2 + 0.04, innerH + MOLD * 2 + 0.08, 0.02]} />
+          <meshStandardMaterial color="#ebe4d6" roughness={0.92} />
+        </mesh>
 
-      <FrameBars w={innerW} h={innerH} t={MOLD} d={DEPTH} color={WALNUT} metalness={0.12} roughness={0.42} />
-      <FrameBars
-        w={innerW - 0.012}
-        h={innerH - 0.012}
-        t={GOLD_T}
-        d={DEPTH + 0.008}
-        color={GOLD}
-        metalness={0.55}
-        roughness={0.28}
-      />
+        <FrameBars w={innerW} h={innerH} t={MOLD} d={DEPTH} color={WALNUT} metalness={0.12} roughness={0.42} />
+        <FrameBars
+          w={innerW - 0.012}
+          h={innerH - 0.012}
+          t={GOLD_T}
+          d={DEPTH + 0.008}
+          color={GOLD}
+          metalness={0.55}
+          roughness={0.28}
+        />
 
-      <mesh position={[0, 0, DEPTH * 0.12]}>
-        <planeGeometry args={[innerW - 0.004, innerH - 0.004]} />
-        <meshStandardMaterial color={MAT} roughness={0.88} />
-      </mesh>
+        <mesh position={[0, 0, DEPTH * 0.12]}>
+          <planeGeometry args={[innerW - 0.004, innerH - 0.004]} />
+          <meshStandardMaterial color={MAT} roughness={0.88} />
+        </mesh>
 
-      {children}
+        {children}
 
-      <mesh position={[0, innerH / 2 + MOLD + 0.04, 0.02]}>
-        <boxGeometry args={[Math.min(innerW * 0.72, 1.1), 0.018, 0.07]} />
-        <meshBasicMaterial color="#fff6e4" />
-      </mesh>
+        <mesh position={[0, innerH / 2 + MOLD + 0.04, 0.02]}>
+          <boxGeometry args={[Math.min(innerW * 0.84, 1.45), 0.025, 0.09]} />
+          <meshBasicMaterial color="#f6efdf" />
+        </mesh>
+      </group>
 
       <mesh position={[0, -innerH / 2 - MOLD - 0.22, 0.03]}>
         <planeGeometry args={[Math.min(Math.max(innerW, 1.8), 2.4), 0.24]} />
@@ -219,6 +226,7 @@ function PhotoFrame({
   title,
   subtitle,
   artworkId,
+  hangOffsetY,
   onClick,
   onPointerOver,
   onPointerOut,
@@ -229,6 +237,7 @@ function PhotoFrame({
   title: string;
   subtitle: string;
   artworkId: string;
+  hangOffsetY: number;
   onClick: (event: { stopPropagation: () => void }) => void;
   onPointerOver: () => void;
   onPointerOut: () => void;
@@ -247,7 +256,7 @@ function PhotoFrame({
   );
 
   return (
-    <FrameChrome w={w} h={h} title={title} subtitle={subtitle}>
+    <FrameChrome w={w} h={h} title={title} subtitle={subtitle} hangOffsetY={hangOffsetY}>
       <mesh
         position={[0, 0, CANVAS_Z]}
         userData={{ artworkId }}

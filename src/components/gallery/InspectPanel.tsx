@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ROUTES } from "@/data/routes";
 import type { Artwork } from "@/data/types";
 
@@ -21,6 +22,7 @@ export function InspectPanel({
   onClose: () => void;
 }) {
   const [broken, setBroken] = useState(false);
+  const reduceMotion = useReducedMotion();
   const fact = first(artwork.interestingFacts);
   const observe = first(artwork.observationQuestions);
   const discuss = first(artwork.discussionQuestions);
@@ -40,25 +42,35 @@ export function InspectPanel({
   }, [onClose]);
 
   return (
-    <div
+    <motion.div
       className="absolute inset-0 z-30 flex items-center justify-center bg-[#1c1914]/65 p-2 backdrop-blur-[3px] sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="inspect-title"
       onClick={onClose}
+      initial={false}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={reduceMotion ? { duration: 0 } : { duration: 0.2, ease: "easeOut" }}
     >
-      <article
+      <motion.article
         className="relative flex max-h-[min(96dvh,900px)] w-full max-w-6xl flex-col overflow-y-auto rounded-sm border border-white/50 bg-[var(--label)] text-[var(--ink)] shadow-[0_28px_80px_rgba(28,25,20,0.42)] md:grid md:grid-cols-[minmax(0,1.28fr)_minmax(20rem,0.82fr)] md:overflow-hidden"
         onClick={(event) => event.stopPropagation()}
+        initial={reduceMotion ? false : { y: 24, scale: 0.985, opacity: 0 }}
+        animate={{ y: 0, scale: 1, opacity: 1 }}
+        exit={reduceMotion ? { opacity: 0 } : { y: 18, scale: 0.99, opacity: 0 }}
+        transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 560, damping: 40, mass: 0.8 }}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-3 top-3 z-20 rounded-full border border-[var(--frame)]/20 bg-[var(--label)]/90 px-3 py-1 text-sm text-[var(--ink-soft)] shadow-sm hover:text-[var(--ink)]"
-        >
+          <motion.button
+            type="button"
+            onClick={onClose}
+            className="absolute right-3 top-3 z-20 rounded-full border border-[var(--frame)]/20 bg-[var(--label)]/90 px-3 py-1 text-sm text-[var(--ink-soft)] shadow-sm"
+            whileHover={reduceMotion ? undefined : { y: -1, scale: 1.03 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+          >
           <span aria-hidden="true" className="text-lg leading-none">×</span>
           <span className="sr-only">Close artwork guide</span>
-        </button>
+        </motion.button>
 
         <div className="flex min-h-0 flex-col bg-[#e8dfd0]">
           <div className="flex min-h-[18rem] flex-1 items-center justify-center p-5 sm:p-8 md:min-h-0">
@@ -126,7 +138,7 @@ export function InspectPanel({
                 <Link
                   key={prompt.label}
                   href={rosieHref}
-                  className="group flex items-center justify-between gap-4 rounded-md border border-[var(--frame)]/15 bg-white/55 px-4 py-3 text-left text-sm transition hover:border-[var(--forest)]/40 hover:bg-white"
+                  className="group flex items-center justify-between gap-4 rounded-md border border-[var(--frame)]/15 bg-white/55 px-4 py-3 text-left text-sm transition-[transform,border-color,background-color] duration-200 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-[var(--forest)]/40 motion-safe:hover:bg-white motion-safe:active:scale-[0.99] motion-reduce:transition-none"
                 >
                   <span>
                     <span className="block text-[10px] tracking-[0.12em] uppercase text-[var(--ink-soft)]">
@@ -134,7 +146,7 @@ export function InspectPanel({
                     </span>
                     <span className="mt-1 block leading-snug">{prompt.label}</span>
                   </span>
-                  <span aria-hidden="true" className="text-lg text-[var(--ink-soft)] transition group-hover:translate-x-1">
+                  <span aria-hidden="true" className="text-lg text-[var(--ink-soft)] transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-1 motion-reduce:transition-none">
                     →
                   </span>
                 </Link>
@@ -169,7 +181,7 @@ export function InspectPanel({
             </Link>
           </div>
         </div>
-      </article>
-    </div>
+      </motion.article>
+    </motion.div>
   );
 }

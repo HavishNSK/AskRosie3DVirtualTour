@@ -71,6 +71,18 @@ patches in later via one `building-spec.json` swap.
 - [ ] E8. Exterior visual QA
       Confirm the ravine reads through bridge glass without clipping, flat backdrops, or
       generic set-dressing.
+- [ ] E9. Artwork presentation audit
+      Raise the yellow-green women painting, keep its title/nameplate below the frame,
+      and verify artwork scale plus wall spacing across the wing.
+- [x] E10. Hallway theme redesign
+       Unified vestibule, corridor, and bridge with tiled limestone floors; added
+       threshold bands, coordinated walnut wall trim, entry stone surround, and bridge viewing ledges.
+- [ ] E11. Motion system for overlays
+      Add smooth slide/fade motion to Ask Rosie and the inspect popup, plus button
+      micro-animations and reduced-motion fallback.
+- [ ] E12. Rosie mode system
+      Add Student / Educator / Teacher modes chosen by the user instead of PII,
+      and thread the selected mode into Rosie prompts and tone.
 
 ## Restart — Layout First (SUPERSEDED BY PHASE 3)
 - [x] R1. Lock the room strategy before more 3D edits
@@ -117,7 +129,7 @@ patches in later via one `building-spec.json` swap.
 ## Sequencing
 SESSION 1 DONE:     H2, A1–A3, CSS fix, PDFs downloaded
 SESSION 2 DEFERRED: B1✓ B2✓ C1✓ C2✓ C3✓ D1✓ D2✓ → D3–D5
-NOW:                R1 → R2 → R3 → R4 → R5
+NOW:                E6 → E8 → E9 → E10 → E11 → E12
 PATCH LATER:        H1 data replaces assumptions in floor-plan.json → re-run gates
 
 ## Sources & constraints

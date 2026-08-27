@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ARTWORKS } from "@/data/artworks";
 import type { Artwork, LearningGoal, VisitorRole } from "@/data/types";
 import {
@@ -28,11 +29,28 @@ function visitorGoal(goal: LearningGoal | null): LearningGoal {
   return goal ?? "discover";
 }
 
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+
+  return matches;
+}
+
 export function AskRosie({ work }: AskRosieProps) {
   const role = useExperience((state) => visitorRole(state.role));
   const goal = useExperience((state) => visitorGoal(state.goal));
   const language = useExperience((state) => state.language);
   const simplified = useExperience((state) => state.simplified);
+  const reduceMotion = useReducedMotion();
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -43,10 +61,10 @@ export function AskRosie({ work }: AskRosieProps) {
 
   const idRef = useRef(0);
   const liveId = useId();
-  const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const visible = isDesktop || open;
 
   const others = useMemo(
     () => ARTWORKS.filter((item) => item.id !== work.id),
@@ -199,24 +217,36 @@ export function AskRosie({ work }: AskRosieProps) {
 
   return (
     <>
-      <button
+      <motion.button
         type="button"
         className="fixed bottom-4 right-4 z-40 rounded-full bg-[var(--forest)] px-5 py-3 text-[var(--label)] shadow-md lg:hidden"
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="rosie"
+        whileHover={reduceMotion ? undefined : { y: -2, scale: 1.02 }}
+        whileTap={reduceMotion ? undefined : { scale: 0.96 }}
       >
         💬 {copy.title}
-      </button>
+      </motion.button>
 
-      <div
+      <motion.div
         id="rosie"
-        ref={panelRef}
-        className={`fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col overflow-hidden rounded-t-sm border border-[var(--gold)]/40 bg-[var(--paper)] shadow-lg lg:sticky lg:top-24 lg:z-0 lg:h-[calc(100vh-8rem)] lg:max-h-[calc(100vh-8rem)] lg:rounded-sm lg:shadow-none ${
-          open ? "flex" : "hidden lg:flex"
-        }`}
+        className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col overflow-hidden rounded-t-sm border border-[var(--gold)]/40 bg-[var(--paper)] shadow-lg lg:sticky lg:top-24 lg:z-0 lg:h-[calc(100vh-8rem)] lg:max-h-[calc(100vh-8rem)] lg:rounded-sm lg:shadow-none"
+        initial={false}
+        animate={
+          visible
+            ? { opacity: 1, scale: 1, y: 0 }
+            : { opacity: 0, scale: reduceMotion ? 1 : 0.985, y: reduceMotion ? 0 : "calc(100% + 1rem)" }
+        }
+        transition={
+          reduceMotion
+            ? { duration: 0 }
+            : { type: "spring", stiffness: 560, damping: 42, mass: 0.78 }
+        }
         role="region"
         aria-labelledby="ask-rosie-heading"
+        aria-hidden={!visible}
+        style={{ pointerEvents: visible ? "auto" : "none" }}
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--gold)]/30 px-4 py-3">
           <div className="flex items-center gap-3">
@@ -233,14 +263,16 @@ export function AskRosie({ work }: AskRosieProps) {
               <p className="text-xs text-[var(--ink-soft)]">{copy.intro}</p>
             </div>
           </div>
-          <button
+          <motion.button
             ref={closeRef}
             type="button"
             className="rounded-sm border border-[var(--walnut)] px-3 py-1 text-sm text-[var(--walnut)] lg:hidden"
             onClick={() => setOpen(false)}
+            whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.96 }}
           >
             {copy.close}
-          </button>
+          </motion.button>
         </div>
 
         <div
@@ -262,13 +294,13 @@ export function AskRosie({ work }: AskRosieProps) {
                 <div className="max-w-[90%] rounded-2xl rounded-bl-sm bg-[var(--paper-deep)] px-3 py-2 text-sm text-[var(--ink)]">
                   <p className="leading-relaxed">{message.text}</p>
                   {canSpeak ? (
-                    <button
+                    <motion.button
                       type="button"
                       onClick={() => speak(message.text)}
                       className="mt-1 text-xs text-[var(--walnut)] underline-offset-2 hover:underline"
                     >
                       🔊 {copy.speak}
-                    </button>
+                    </motion.button>
                   ) : null}
                 </div>
               </div>
@@ -281,14 +313,16 @@ export function AskRosie({ work }: AskRosieProps) {
               <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto">
                 {others.map((item) => (
                   <li key={item.id}>
-                    <button
+                    <motion.button
                       type="button"
-                      className="w-full rounded-sm px-2 py-2 text-left text-sm hover:bg-[var(--paper-deep)]"
+                      className="w-full rounded-sm px-2 py-2 text-left text-sm"
                       onClick={() => respond({ kind: "compare", other: item })}
+                      whileHover={reduceMotion ? undefined : { x: 2 }}
+                      whileTap={reduceMotion ? undefined : { scale: 0.99 }}
                     >
                       {item.title}
                       {item.artist ? ` — ${item.artist}` : ""}
-                    </button>
+                    </motion.button>
                   </li>
                 ))}
               </ul>
@@ -302,30 +336,33 @@ export function AskRosie({ work }: AskRosieProps) {
           </p>
           <div className="mb-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={copy.tryAsking}>
             {ROSIE_CHIPS.map((chip) => (
-              <button
+              <motion.button
                 key={chip.id}
                 type="button"
                 onClick={() => onChip(chip.id)}
-                className="whitespace-nowrap rounded-full border border-[var(--forest)]/30 bg-[var(--label)] px-3 py-1.5 text-xs text-[var(--forest)] hover:border-[var(--forest)]"
+                className="whitespace-nowrap rounded-full border border-[var(--forest)]/30 bg-[var(--label)] px-3 py-1.5 text-xs text-[var(--forest)]"
+                whileHover={reduceMotion ? undefined : { y: -2 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.96 }}
               >
                 {language === "es" ? chip.labelEs : chip.label}
-              </button>
+              </motion.button>
             ))}
           </div>
 
           {wordMode ? (
             <p className="mb-2 flex items-center justify-between gap-2 text-xs text-[var(--walnut)]">
               <span>{copy.wordHint}</span>
-              <button
+              <motion.button
                 type="button"
                 onClick={() => {
                   setWordMode(false);
                   setDraft("");
                 }}
                 className="underline underline-offset-2"
+                whileHover={reduceMotion ? undefined : { opacity: 0.72 }}
               >
                 {copy.cancel}
-              </button>
+              </motion.button>
             </p>
           ) : null}
 
@@ -342,16 +379,18 @@ export function AskRosie({ work }: AskRosieProps) {
               className="min-h-11 flex-1 rounded-full border border-[var(--walnut)]/40 bg-[var(--label)] px-4 py-2 text-[var(--ink)] focus:border-[var(--forest)] focus:outline-none"
               autoComplete="off"
             />
-            <button
+            <motion.button
               type="submit"
-              className="min-h-11 rounded-full bg-[var(--forest)] px-4 py-2 text-sm text-[var(--label)] hover:bg-[var(--forest-bright)] disabled:opacity-50"
+              className="min-h-11 rounded-full bg-[var(--forest)] px-4 py-2 text-sm text-[var(--label)] disabled:opacity-50"
               disabled={!draft.trim()}
+              whileHover={reduceMotion ? undefined : { y: -2 }}
+              whileTap={reduceMotion ? undefined : { scale: 0.96 }}
             >
               {copy.send}
-            </button>
+            </motion.button>
           </form>
         </div>
-      </div>
+      </motion.div>
     </>
   );
 }

@@ -3,6 +3,7 @@
 import { Canvas } from "@react-three/fiber";
 import Link from "next/link";
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence } from "framer-motion";
 import * as THREE from "three";
 import { ARTWORKS, getArtwork } from "@/data/artworks";
 import { ROUTES } from "@/data/routes";
@@ -63,9 +64,15 @@ export function MuseumCanvas({ focusId }: { focusId?: string | null }) {
 
   const onLockChange = useCallback((next: boolean) => setLocked(next), []);
   const onNearby = useCallback((id: string | null) => setNearbyId(id), []);
-  const onInspect = useCallback((id: string) => setInspectId(id), []);
+  const onInspect = useCallback((id: string) => {
+    setInspectId(id);
+  }, []);
   const onGuidedComplete = useCallback(() => setGuided(false), []);
   const markFailed = useCallback(() => setFailed(true), []);
+
+  const closeInspect = useCallback(() => {
+    setInspectId(null);
+  }, []);
 
   if (failed) {
     return <WebGLFallback artworks={ARTWORKS} />;
@@ -163,9 +170,9 @@ export function MuseumCanvas({ focusId }: { focusId?: string | null }) {
         )}
       </div>
 
-      {inspectArtwork ? (
-        <InspectPanel artwork={inspectArtwork} onClose={() => setInspectId(null)} />
-      ) : null}
+      <AnimatePresence initial={false} mode="wait">
+        {inspectArtwork ? <InspectPanel key={inspectArtwork.id} artwork={inspectArtwork} onClose={closeInspect} /> : null}
+      </AnimatePresence>
     </div>
   );
 }
